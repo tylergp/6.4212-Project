@@ -4,6 +4,7 @@
 #     bash learning/cluster/sync.sh push-data data/datasets/base_v1
 #     bash learning/cluster/sync.sh pull-run flow_matching_123456
 #     bash learning/cluster/sync.sh pull-runs        # every run directory
+#     bash learning/cluster/sync.sh list-runs        # what exists on Engaging
 #
 # Code goes to Engaging through git (clone/pull the repository there), so
 # only generated files are copied here. Checkpoints land in results/checkpoints/.
@@ -27,14 +28,24 @@ case "${1:-}" in
     pull-run)
         run="${2:?usage: sync.sh pull-run <run name>}"
         mkdir -p results/checkpoints
-        rsync -avz --progress "$REMOTE:$ENGAGING_RUNS/$run" results/checkpoints/
+        rsync -avz --progress "$REMOTE:$ENGAGING_RUNS/$run" results/checkpoints/ || {
+            echo "Could not copy run '$run' from $ENGAGING_RUNS. Run names are the" \
+                 "RUN_NAME given to sbatch (default <policy_type>_<jobid>); list them with:" \
+                 "bash learning/cluster/sync.sh list-runs" >&2
+            exit 1
+        }
         ;;
     pull-runs)
         mkdir -p results/checkpoints
         rsync -avz --progress "$REMOTE:$ENGAGING_RUNS/" results/checkpoints/
         ;;
+    list-runs)
+        ssh "$REMOTE" "cd '$ENGAGING_RUNS' && for d in */; do
+            printf '%-28s %s\n' \"\${d%/}\" \"\$(ls \"\$d\" | grep -c '\\.pt\$') checkpoints, \$(tail -n 1 \"\$d/train_log.csv\" 2>/dev/null | cut -d, -f1) epochs logged\";
+        done"
+        ;;
     *)
-        sed -n '2,10p' "$0"
+        sed -n '2,11p' "$0"
         exit 1
         ;;
 esac
