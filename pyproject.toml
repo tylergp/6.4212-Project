@@ -3,6 +3,24 @@ name = "6-4212-project"
 version = "0.1.0"
 requires-python = ">=3.13"
 dependencies = [
-    "drake>=1.58.0",
-    "manipulation>=2026.10.17",
+    "drake==1.57.0",
+    "manipulation==2026.9.17.post1",
+]
+
+# Optional groups. Locally (simulation + learning + evaluation + tests):
+#     uv sync --group train --group eval --group dev
+# For ORCD Engaging (no Drake installed):
+#     uv sync --only-group train
+[dependency-groups]
+train = [
+    "numpy>=1.26",
+    "torch>=2.5",
+    "diffusers>=0.30",
+]
+eval = [
+    "scipy>=1.13",
+    "matplotlib>=3.8",
+]
+dev = [
+    "pytest>=8",
 ]

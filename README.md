@@ -27,8 +27,12 @@ extension after the state-based system works.
 4. Demonstration collection and a state-based behavior-cloning baseline.
 5. Matched evaluation, then vision integration.
 
-Runtime dependencies and executable entry points will be documented as they
-are implemented. No runnable insertion simulation is included yet.
+Install the environment with `uv sync` (add `--group train --group eval --group dev`
+for the learning pipeline). Run the insertion simulation with
+`python controllers/direct_insertion.py`. The behavior-cloning pipeline
+(demonstrations → dataset → training → evaluation) is described in
+`learning/README.md`. Shared observation/action conventions are in
+`docs/interfaces.md`.
 
 The starter peg can be previewed in an environment with Drake installed:
 

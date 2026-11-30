@@ -12,26 +12,52 @@ The existing socket is 20 mm tall, its entrance is at world z = 0.020 m,
 and its center is world (0.55, 0). Positive depth and action point downward.
 The pin remains welded to the WSG body. The gripper fingers stay 20 mm apart.
 
-Policy interface:
-    observation = [remaining_depth_m, measured_axial_velocity_m_per_s]
-    action = [desired_axial_velocity_m_per_s], clipped to [0, max_speed]
-Observations use measured physics state. Actions are commands, not measurements.
-The arm controller maintains lateral position and orientation while following
-the integrated axial command. IK supplies joint targets; inverse dynamics
-and PD feedback supply effort-limited torques to the simulated plant.
+Two command interfaces with one low-level controller:
+    step_pose(X_WT_cmd)  commanded peg-tip pose, a 4x4 matrix or RigidTransform.
+                         This is the interface used by the classical expert and
+                         by learned policies (learning/policy_runtime.py).
+    step([speed])        the original one-axis interface: desired axial speed
+                         in m/s, clipped to [0, max_speed]. It is converted into
+                         a pose command that keeps the current lateral position
+                         and orientation, so existing callers behave as before.
+Every pose command passes through the same environment limits: at most
+max_step_translation / max_step_rotation of change per control step, and no
+commanded depth past goal_depth (a hard stop). Differential IK supplies joint
+targets; inverse dynamics and PD feedback supply effort-limited torques.
 
-With --save-data, each episode is a .npz with observations (T,2), actions (T,1),
-next_observations (T,2), timestamps (T,), dones (T,), joint_positions (T,7),
-next_joint_positions (T,7), depth (T,), next_depth (T,), axial_force (T,),
-next_axial_force (T,), success (scalar), and metadata_json (JSON string).
-All quantities use SI units. The force sign is positive for resistance to
+observation (legacy 2-vector) = [remaining_depth_m, measured_axial_velocity_m_per_s]
+env.observe() returns the full measured state as a dict; see observe().
+
+Success is defined only by the measured physical state, so classical and
+learned controllers are judged identically: remaining depth within
+depth_tolerance, axial speed within velocity_tolerance and lateral error within
+lateral_tolerance, held continuously for hold_time.
+
+With --save-data, each episode is a .npz (schema_version 2) containing the
+version-1 fields (observations (T,2), actions (T,1), next_observations (T,2),
+timestamps (T,), dones (T,), joint_positions (T,7), next_joint_positions (T,7),
+depth (T,), next_depth (T,), axial_force (T,), next_axial_force (T,),
+lateral_error (T,)) plus
+    tip_pose (T,4,4)          measured W_X_T at the step's start time
+    next_tip_pose (T,4,4)     measured W_X_T after the step
+    command_pose (T,4,4)      the commanded W_X_T applied during the step
+                              (the action label for behavior cloning)
+    tip_velocity (T,6)        measured spatial velocity of T in W, [w; v]
+    contact_wrench (T,6)      contact wrench on the peg about the tip origin,
+                              expressed in W, [torque; force]
+    joint_velocities (T,7)
+    socket_pose (4,4)         W_X_S, constant for the episode
+    success (scalar), metadata_json (JSON string).
+Row k pairs the measurement at time k*control_dt with the command chosen from
+it. All quantities use SI units. axial_force is positive for resistance to
 insertion; only forces on the pin's collision body are included.
 
 Teammate use:
     env = DirectInsertionEnv(meshcat=None)
     obs = env.reset(start_gap=0.01)
-    obs, done, info = env.step([0.003])
-Keep this same reset/step controller when replacing expert_action with a policy.
+    obs, done, info = env.step([0.003])          # one-axis interface
+    expert = ClassicalInsertionExpert(env)
+    obs, done, info = env.step_pose(expert.act(env.observe()))
 """
 
 import argparse
@@ -47,6 +73,7 @@ import numpy as np
 from manipulation.utils import ConfigureParser
 from pydrake.all import (
     AddMultibodyPlantSceneGraph,
+    AngleAxis,
     ContactModel,
     DiagramBuilder,
     DiscreteContactApproximation,
@@ -55,6 +82,7 @@ from pydrake.all import (
     JacobianWrtVariable,
     MeshcatVisualizer,
     Parser,
+    RigidTransform,
     RotationMatrix,
     Saturation,
     Simulator,
@@ -70,9 +98,22 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from simulation.iiwa_peg import ASSEMBLY, add_socket
 
+SCHEMA_VERSION = 2
+DEFAULT_START_GAP_RANGE = (0.005, 0.020)
+
+
+def as_rigid_transform(pose):
+    """Accept a RigidTransform or a 4x4 homogeneous matrix."""
+    if isinstance(pose, RigidTransform):
+        return pose
+    matrix = np.asarray(pose, dtype=float)
+    if matrix.shape != (4, 4) or not np.all(np.isfinite(matrix)):
+        raise ValueError("pose must be a finite 4x4 matrix or a RigidTransform")
+    return RigidTransform(RotationMatrix(matrix[:3, :3]), matrix[:3, 3])
+
 
 class DirectInsertionEnv:
-    """One-axis policy interface around a controlled, dynamic IIWA assembly."""
+    """Pose-commanded interface around a controlled, dynamic IIWA assembly."""
 
     def __init__(self, meshcat=None):
         self.control_dt = 0.020
@@ -80,9 +121,14 @@ class DirectInsertionEnv:
         self.goal_depth = 0.015
         self.depth_tolerance = 0.00015
         self.velocity_tolerance = 0.0005
+        self.lateral_tolerance = 0.0001
         self.hold_time = 0.20
         self.timeout = 15.0
         self.force_limit = 20.0
+        # Environment limits applied to every pose command (expert or learned)
+        self.max_step_translation = 0.001  # m per control step
+        self.max_step_rotation = 0.01  # rad per control step
+        self.max_lateral_offset = 0.005  # m,
         self.socket_entrance = np.array([0.55, 0.0, 0.020])
         self.insertion_axis = np.array([0.0, 0.0, -1.0])
         self.meshcat = meshcat
@@ -111,6 +157,8 @@ class DirectInsertionEnv:
         self.arm_q_indices = [joint.position_start() for joint in arm_joints]
         self.arm_v_indices = [joint.velocity_start() for joint in arm_joints]
         self.tip_rotation = RotationMatrix.MakeXRotation(np.pi)
+        # Socket entrance frame S - aligned tip orientation, +Z into the hole
+        self.X_WS = RigidTransform(self.tip_rotation, self.socket_entrance)
 
         # Include both arm and fingers, and the pin's welded mass, in dynamics.
         n = self.plant.num_positions()
@@ -162,8 +210,22 @@ class DirectInsertionEnv:
         ).evaluator()
         self.finished = True
 
-    def _joint_target(self, depth, previous_q):
-        target = self.socket_entrance + depth * self.insertion_axis
+    def depth_of(self, position):
+        """Signed depth of a world point past the entrance along the axis."""
+        return float(self.insertion_axis @ (np.asarray(position) - self.socket_entrance))
+
+    def lateral_of(self, position):
+        """World-frame lateral displacement of a point from the socket axis."""
+        relative = np.asarray(position) - self.socket_entrance
+        return relative - (self.insertion_axis @ relative) * self.insertion_axis
+
+    @property
+    def command_depth(self):
+        return self.depth_of(self.command_pose.translation())
+
+    def _joint_target(self, position, previous_q):
+        """Full IK for an aligned tip orientation at a world position."""
+        target = np.asarray(position, dtype=float)
         # 1 micron target tolerance is well below the 0.5 mm radial clearance.
         self.position_constraint.UpdateLowerBound(target - 1e-6)
         self.position_constraint.UpdateUpperBound(target + 1e-6)
@@ -176,21 +238,19 @@ class DirectInsertionEnv:
         self.ik.prog().SetInitialGuess(self.ik.q(), previous_q)
         result = Solve(self.ik.prog())
         if not result.is_success():
-            raise RuntimeError(f"IK failed at commanded depth {depth:.6f} m")
-        q = result.GetSolution(self.ik.q())
-        return q
+            raise RuntimeError(f"IK failed for tip position {target}")
+        return result.GetSolution(self.ik.q())
 
-    def _advance_joint_target(self, depth):
-        """One differential-IK step along the fixed Cartesian insertion line."""
+    def _advance_joint_target(self, X_WT_target):
+        """One differential-IK step from the commanded joints toward a pose."""
         self.plant.SetPositions(self.kinematic_context, self.q_command)
         pose = self.tip.CalcPoseInWorld(self.kinematic_context)
-        target = self.socket_entrance + depth * self.insertion_axis
         rotation_error = (
-            self.tip_rotation @ pose.rotation().inverse()
+            X_WT_target.rotation() @ pose.rotation().inverse()
         ).ToAngleAxis()
         pose_error = np.concatenate([
             rotation_error.angle() * rotation_error.axis(),
-            target - pose.translation(),
+            X_WT_target.translation() - pose.translation(),
         ])
         jacobian = self.plant.CalcJacobianSpatialVelocity(
             self.kinematic_context, JacobianWrtVariable.kV,
@@ -206,50 +266,118 @@ class DirectInsertionEnv:
             raise RuntimeError("Differential IK reached a joint position limit")
         return q_next
 
-    def _measure(self):
-        position = self.tip.CalcPoseInWorld(self.plant_context).translation()
-        relative = position - self.socket_entrance
-        depth = float(self.insertion_axis @ relative)
-        lateral = np.linalg.norm(relative - depth * self.insertion_axis)
-        jacobian = self.plant.CalcJacobianTranslationalVelocity(
-            self.plant_context, JacobianWrtVariable.kV,
-            self.tip, np.zeros(3), self.world, self.world,
-        )
-        velocity = float(self.insertion_axis @ (
-            jacobian @ self.plant.GetVelocities(self.plant_context)
-        ))
+    def _limit_command(self, X_WT_requested):
+        """Apply the environment's per-step and depth limits to a command."""
+        previous = self.command_pose
+        p_prev = previous.translation()
+        p = np.array(X_WT_requested.translation(), dtype=float)
+        overshoot = self.depth_of(p) - self.goal_depth
+        if overshoot > 0.0:
+            p = p - overshoot * self.insertion_axis
+        delta = p - p_prev
+        distance = float(np.linalg.norm(delta))
+        if distance > self.max_step_translation:
+            p = p_prev + delta * (self.max_step_translation / distance)
+
+        R_prev = previous.rotation()
+        relative = (R_prev.inverse() @ X_WT_requested.rotation()).ToAngleAxis()
+        if relative.angle() > self.max_step_rotation:
+            R = R_prev @ RotationMatrix(
+                AngleAxis(self.max_step_rotation, relative.axis())
+            )
+        else:
+            R = X_WT_requested.rotation()
+        return RigidTransform(R, p)
+
+    def observe(self):
+        """Measured state (plus the last command) as a dict of numpy values.
+
+        This is the observation interface shared by the classical expert and
+        learned policies. Keys:
+            time, joint_positions (7), joint_velocities (7),
+            tip_pose (4,4) W_X_T, tip_velocity (6) [w; v] of T in W,
+            contact_wrench (6) [torque about tip; force] on the peg in W,
+            socket_pose (4,4) W_X_S (privileged state),
+            command_pose (4,4) last commanded W_X_T,
+            depth, remaining_depth, axial_velocity, lateral_error,
+            axial_force, pin_contact_force_norm.
+        """
+        X_WT = self.tip.CalcPoseInWorld(self.plant_context)
+        position = X_WT.translation()
+        depth = self.depth_of(position)
+        lateral = float(np.linalg.norm(self.lateral_of(position)))
+        V_WT = self.tip.CalcSpatialVelocityInWorld(self.plant_context)
+        tip_velocity = np.concatenate([V_WT.rotational(), V_WT.translational()])
+        velocity = float(self.insertion_axis @ V_WT.translational())
+
         contacts = self.plant.get_contact_results_output_port().Eval(
             self.plant_context
         )
         force = np.zeros(3)
+        torque = np.zeros(3)
         for i in range(contacts.num_point_pair_contacts()):
             contact = contacts.point_pair_contact_info(i)
+            # contact_force() is the force on body B, applied at the contact point
             if contact.bodyB_index() == self.peg_body.index():
-                force += contact.contact_force()
+                f = contact.contact_force()
             elif contact.bodyA_index() == self.peg_body.index():
-                force -= contact.contact_force()
-        observation = np.array([self.goal_depth - depth, velocity])
-        return observation, {
-            "depth": depth,
-            "lateral_error": float(lateral),
-            "axial_force": float(-self.insertion_axis @ force),
-            "pin_contact_force_norm": float(np.linalg.norm(force)),
+                f = -contact.contact_force()
+            else:
+                continue
+            force += f
+            torque += np.cross(contact.contact_point() - position, f)
+
+        return {
+            "time": float(self.context.get_time()),
             "joint_positions": self.plant.GetPositions(
                 self.plant_context, self.iiwa
             ).copy(),
+            "joint_velocities": self.plant.GetVelocities(
+                self.plant_context, self.iiwa
+            ).copy(),
+            "tip_pose": X_WT.GetAsMatrix4(),
+            "tip_velocity": tip_velocity,
+            "contact_wrench": np.concatenate([torque, force]),
+            "socket_pose": self.X_WS.GetAsMatrix4(),
+            "command_pose": self.command_pose.GetAsMatrix4(),
+            "depth": depth,
+            "remaining_depth": self.goal_depth - depth,
+            "axial_velocity": velocity,
+            "lateral_error": lateral,
+            "axial_force": float(-self.insertion_axis @ force),
+            "pin_contact_force_norm": float(np.linalg.norm(force)),
         }
 
-    def reset(self, start_gap=0.010):
-        """Start centered above the hole with zero joint velocities."""
+    def _measure(self):
+        """Legacy (observation, info) pair; info is observe()."""
+        info = self.observe()
+        observation = np.array([info["remaining_depth"], info["axial_velocity"]])
+        return observation, info
+
+
+    def reset(self, start_gap=0.010, lateral_offset=(0.0, 0.0)):
+        """Start above the hole, at rest, with an aligned tip orientation.
+
+        start_gap: height of the tip above the entrance along the axis (m).
+        lateral_offset: world (x, y) offset of the tip from the socket axis (m).
+        """
         if not 0.001 <= start_gap <= 0.030:
             raise ValueError("start_gap must be between 0.001 and 0.030 m")
+        lateral_offset = np.asarray(lateral_offset, dtype=float)
+        if (lateral_offset.shape != (2,)
+                or np.linalg.norm(lateral_offset) > self.max_lateral_offset):
+            raise ValueError("lateral_offset must be a world (x, y) pair with "
+                             f"norm <= {self.max_lateral_offset} m")
         self.simulator = Simulator(self.diagram)
         self.context = self.simulator.get_mutable_context()
         self.plant_context = self.plant.GetMyMutableContextFromRoot(self.context)
         self.controller_context = self.controller.GetMyMutableContextFromRoot(
             self.context
         )
-        self.q_command = self._joint_target(-start_gap, self.seed)
+        start = (self.socket_entrance - start_gap * self.insertion_axis
+                 + np.array([lateral_offset[0], lateral_offset[1], 0.0]))
+        self.q_command = self._joint_target(start, self.seed)
+        self.command_pose = RigidTransform(self.tip_rotation, start)
         self.plant.SetPositions(self.plant_context, self.q_command)
         self.plant.SetVelocities(self.plant_context,
                                  np.zeros(self.plant.num_velocities()))
@@ -262,14 +390,13 @@ class DirectInsertionEnv:
         )
         self.simulator.Initialize()
         self.diagram.ForcedPublish(self.context)
-        self.command_depth = -start_gap
         self.steps = 0
         self.stable_time = 0.0
         self.finished = False
         return self._measure()[0]
 
     def expert_action(self, observation):
-        """Command downward speed proportional to remaining measured depth."""
+        """Legacy one-axis expert: downward speed proportional to remaining depth."""
         error = float(observation[0])
         speed = 0.0 if error <= self.depth_tolerance else np.clip(
             2.0 * error, 0.0, self.max_speed
@@ -277,7 +404,7 @@ class DirectInsertionEnv:
         return np.array([speed])
 
     def step(self, action):
-        """Apply one axial command and return next_observation, done, info."""
+        """Apply one axial speed command; keeps lateral position and rotation."""
         if self.finished:
             raise RuntimeError("Call reset() before stepping a finished episode")
         action = np.asarray(action, dtype=float)
@@ -286,14 +413,24 @@ class DirectInsertionEnv:
         speed = float(np.clip(action.item(), 0.0, self.max_speed))
         target_depth = min(self.goal_depth,
                            self.command_depth + speed * self.control_dt)
-        applied_speed = (target_depth - self.command_depth) / self.control_dt
-        q_next = self._advance_joint_target(target_depth)
+        p = (self.command_pose.translation()
+             + (target_depth - self.command_depth) * self.insertion_axis)
+        return self.step_pose(RigidTransform(self.command_pose.rotation(), p))
+
+    def step_pose(self, X_WT_cmd):
+        """Apply one commanded tip pose for control_dt; return obs, done, info."""
+        if self.finished:
+            raise RuntimeError("Call reset() before stepping a finished episode")
+        requested = as_rigid_transform(X_WT_cmd)
+        command = self._limit_command(requested)
+        previous_position = self.command_pose.translation()
+        q_next = self._advance_joint_target(command)
         q_velocity = (q_next - self.q_command) / self.control_dt
         self.controller.get_input_port_desired_state().FixValue(
             self.controller_context, np.concatenate([q_next, q_velocity])
         )
         self.q_command = q_next
-        self.command_depth = target_depth
+        self.command_pose = command
         self.steps += 1
         self.simulator.AdvanceTo(self.steps * self.control_dt)
         observation, info = self._measure()
@@ -301,10 +438,9 @@ class DirectInsertionEnv:
             raise RuntimeError("Nonfinite simulation state")
 
         settled = (
-            abs(observation[0]) <= self.depth_tolerance
-            and abs(observation[1]) <= self.velocity_tolerance
-            and info["lateral_error"] <= 0.0001
-            and applied_speed <= 1e-10
+            abs(info["remaining_depth"]) <= self.depth_tolerance
+            and abs(info["axial_velocity"]) <= self.velocity_tolerance
+            and info["lateral_error"] <= self.lateral_tolerance
         )
         self.stable_time = self.stable_time + self.control_dt if settled else 0.0
         success = self.stable_time >= self.hold_time - 1e-9
@@ -318,66 +454,163 @@ class DirectInsertionEnv:
             reason = "force_limit"
         elif timed_out:
             reason = "timeout"
-        info.update(success=success, reason=reason,
-                    applied_action=np.array([applied_speed]))
+        displacement = command.translation() - previous_position
+        info.update(
+            success=success, reason=reason,
+            applied_action=np.array([
+                float(self.insertion_axis @ displacement) / self.control_dt
+            ]),
+            applied_command_pose=command.GetAsMatrix4(),
+            command_clipped=not command.IsNearlyEqualTo(requested, 1e-12),
+        )
         return observation, self.finished, info
 
 
-def collect_episode(env, start_gap, destination, seed):
-    """Run one trial, recording training data only when destination is a Path."""
-    observation = env.reset(start_gap)
-    fields = None
-    if destination is not None:
-        fields = {name: [] for name in (
-            "observations", "actions", "next_observations", "timestamps", "dones",
-            "joint_positions", "next_joint_positions", "depth", "next_depth",
-            "axial_force", "next_axial_force", "lateral_error",
-        )}
+class ClassicalInsertionExpert:
+    """Privileged-state expert that commands tip poses.
+
+    It moves the commanded tip laterally onto the socket axis (at most
+    max_lateral_speed), holds at least align_clearance above the entrance until
+    aligned, and descends at a speed proportional to the measured remaining
+    depth, as the original one-axis expert did. With zero lateral offset it
+    reproduces the original expert's commands exactly.
+    """
+
+    def __init__(self, env, depth_gain=2.0, max_lateral_speed=0.002,
+                 align_tolerance=0.00005, align_clearance=0.002):
+        self.env = env
+        self.depth_gain = depth_gain
+        self.max_lateral_speed = max_lateral_speed
+        self.align_tolerance = align_tolerance
+        self.align_clearance = align_clearance
+
+    def reset(self):
+        pass
+
+    def act(self, obs):
+        env = self.env
+        dt = env.control_dt
+        p_cmd = np.asarray(obs["command_pose"])[:3, 3]
+        depth_cmd = env.depth_of(p_cmd)
+        lateral = env.lateral_of(p_cmd)
+        lateral_norm = float(np.linalg.norm(lateral))
+        max_move = self.max_lateral_speed * dt
+        if lateral_norm > max_move:
+            lateral_next = lateral * (1.0 - max_move / lateral_norm)
+        else:
+            lateral_next = np.zeros(3)
+
+        error = float(obs["remaining_depth"])
+        speed = 0.0 if error <= env.depth_tolerance else float(np.clip(
+            self.depth_gain * error, 0.0, env.max_speed
+        ))
+        target_depth = min(env.goal_depth, depth_cmd + speed * dt)
+        if np.linalg.norm(lateral_next) > self.align_tolerance:
+            target_depth = min(target_depth,
+                               max(depth_cmd, -self.align_clearance))
+        p = env.socket_entrance + target_depth * env.insertion_axis + lateral_next
+        return RigidTransform(env.tip_rotation, p).GetAsMatrix4()
+
+
+RECORD_KEYS = (
+    "observations", "actions", "next_observations", "timestamps", "dones",
+    "joint_positions", "next_joint_positions", "depth", "next_depth",
+    "axial_force", "next_axial_force", "lateral_error",
+    "tip_pose", "next_tip_pose", "command_pose", "tip_velocity",
+    "contact_wrench", "joint_velocities",
+)
+
+
+def run_episode(env, controller, start_gap, lateral_offset=(0.0, 0.0),
+                record=False):
+    """Run one closed-loop trial with any controller exposing act(obs)->pose.
+
+    Returns (summary, fields). fields is None unless record is True.
+    Controller exceptions (e.g. IK failures from an infeasible command) end
+    the trial as a failure with reason "error: ...".
+    """
+    observation = env.reset(start_gap, lateral_offset)
+    if hasattr(controller, "reset"):
+        controller.reset()
+    fields = {name: [] for name in RECORD_KEYS} if record else None
+    peak_force = 0.0
     done = False
+    after = env.observe()
+    after.update(success=False, reason="running")
     while not done:
-        if fields is not None:
-            _, before = env._measure()
-            timestamp = env.context.get_time()
-        next_observation, done, after = env.step(env.expert_action(observation))
+        before = env.observe()
+        try:
+            command = controller.act(before)
+            next_observation, done, after = env.step_pose(command)
+        except RuntimeError as error:
+            after = env.observe()
+            after.update(success=False, reason=f"error: {error}")
+            env.finished = True
+            break
+        peak_force = max(peak_force, before["pin_contact_force_norm"],
+                         after["pin_contact_force_norm"])
         if fields is not None:
             row = {
                 "observations": observation.copy(),
                 "actions": after["applied_action"],
                 "next_observations": next_observation.copy(),
-                "timestamps": timestamp, "dones": done,
+                "timestamps": before["time"], "dones": done,
                 "joint_positions": before["joint_positions"],
                 "next_joint_positions": after["joint_positions"],
                 "depth": before["depth"], "next_depth": after["depth"],
                 "axial_force": before["axial_force"],
                 "next_axial_force": after["axial_force"],
                 "lateral_error": after["lateral_error"],
+                "tip_pose": before["tip_pose"],
+                "next_tip_pose": after["tip_pose"],
+                "command_pose": after["applied_command_pose"],
+                "tip_velocity": before["tip_velocity"],
+                "contact_wrench": before["contact_wrench"],
+                "joint_velocities": before["joint_velocities"],
             }
             for name, value in row.items():
                 fields[name].append(value)
         observation = next_observation
 
-    if destination is None:
-        print(f"Preview: {after['reason']}, "
-              f"depth={after['depth'] * 1000:.3f} mm, "
-              f"steps={env.steps}", flush=True)
-        return after["success"]
+    end_time = env.context.get_time()
+    summary = {
+        "success": bool(after["success"]),
+        "reason": after["reason"],
+        "end_time": float(end_time),
+        "completion_time": (float(end_time - env.hold_time)
+                            if after["success"] else float("nan")),
+        "peak_force": float(peak_force),
+        "final_depth": float(after["depth"]),
+        "final_lateral_error": float(after["lateral_error"]),
+        "steps": int(env.steps),
+    }
+    return summary, fields
 
+
+def save_episode(env, fields, summary, destination, episode_metadata):
+    """Write one recorded episode as a schema-version-2 .npz."""
     metadata = {
-        "schema_version": 1,
+        "schema_version": SCHEMA_VERSION,
         "observation_names": ["remaining_depth_m", "axial_velocity_m_per_s"],
         "action_names": ["desired_axial_velocity_m_per_s"],
         "action_bounds": [0.0, env.max_speed],
         "action_normalization": "none; values are in physical SI units",
+        "pose_action": "command_pose: commanded W_X_T (4x4) applied for one control_dt",
+        "frames": {"T": "peg_tip", "S": "socket entrance, +Z into hole",
+                   "W": "world"},
         "control_dt": env.control_dt,
         "physics_dt": env.plant.time_step(),
         "goal_depth": env.goal_depth,
-        "start_gap": float(start_gap), "seed": seed,
         "socket_entrance_world": env.socket_entrance.tolist(),
         "insertion_axis_world": env.insertion_axis.tolist(),
         "depth_tolerance": env.depth_tolerance,
         "velocity_tolerance": env.velocity_tolerance,
+        "lateral_tolerance": env.lateral_tolerance,
         "hold_time": env.hold_time, "force_limit": env.force_limit,
-        "terminal_reason": after["reason"],
+        "max_step_translation": env.max_step_translation,
+        "max_step_rotation": env.max_step_rotation,
+        "terminal_reason": summary["reason"],
+        "summary": summary,
         "expert_gain_per_second": 2.0,
         "drake_version": importlib.metadata.version("drake"),
         "manipulation_version": importlib.metadata.version("manipulation"),
@@ -386,26 +619,46 @@ def collect_episode(env, start_gap, destination, seed):
             for path in (Path(__file__).resolve(),
                          ROOT / "simulation/iiwa_peg.py", ROOT / "assets/peg.sdf")
         },
+        **episode_metadata,
     }
     with destination.open("xb") as stream:
         np.savez_compressed(
             stream, **{key: np.asarray(value) for key, value in fields.items()},
-            success=np.bool_(after["success"]),
+            socket_pose=env.X_WS.GetAsMatrix4(),
+            success=np.bool_(summary["success"]),
             metadata_json=json.dumps(metadata),
         )
-    print(f"{destination.name}: {after['reason']}, "
-          f"depth={after['depth'] * 1000:.3f} mm, "
-          f"steps={len(fields['actions'])}", flush=True)
-    return after["success"]
+
+
+def sample_reset(rng, start_gap_range=DEFAULT_START_GAP_RANGE,
+                 lateral_offset_max=0.0):
+    """Draw one reset configuration.
+
+    With lateral_offset_max == 0 only the start gap is drawn, so a given seed
+    yields the same start gaps as the original one-axis collector.
+    """
+    gap = float(rng.uniform(*start_gap_range))
+    offset = (0.0, 0.0)
+    if lateral_offset_max > 0.0:
+        radius = lateral_offset_max * np.sqrt(rng.uniform())
+        angle = rng.uniform(0.0, 2.0 * np.pi)
+        offset = (float(radius * np.cos(angle)), float(radius * np.sin(angle)))
+    return {"start_gap": gap, "lateral_offset": offset}
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--headless", action="store_true")
     parser.add_argument("--save-data", action="store_true",
                         help="Save episode datasets. Default is preview only.")
     parser.add_argument("--episodes", type=int, default=1)
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--start-gap-range", type=float, nargs=2,
+                        default=list(DEFAULT_START_GAP_RANGE), metavar=("MIN", "MAX"),
+                        help="Uniform start-gap range in m (default 0.005 0.020).")
+    parser.add_argument("--lateral-offset-max", type=float, default=0.0,
+                        help="Max world-xy start offset in m (default 0: centered).")
     parser.add_argument("--output", type=Path, default=ROOT / "data/direct_insertion",
                         help="Dataset parent directory when --save-data is set.")
     args = parser.parse_args()
@@ -413,6 +666,7 @@ def main():
         parser.error("--episodes must be positive")
     meshcat = None if args.headless else StartMeshcat()
     env = DirectInsertionEnv(meshcat)
+    expert = ClassicalInsertionExpert(env)
     output = None
     if args.save_data:
         output = args.output / (
@@ -426,11 +680,25 @@ def main():
     rng = np.random.default_rng(args.seed)
     successes = 0
     for episode in range(args.episodes):
-        gap = float(rng.uniform(0.005, 0.020))
-        destination = None if output is None else output / f"episode_{episode:04d}.npz"
-        successes += collect_episode(
-            env, gap, destination, args.seed
-        )
+        reset = sample_reset(rng, args.start_gap_range, args.lateral_offset_max)
+        summary, fields = run_episode(env, expert, record=output is not None,
+                                      **reset)
+        name = f"episode_{episode:04d}"
+        if output is not None:
+            destination = output / f"{name}.npz"
+            save_episode(env, fields, summary, destination, {
+                "seed": args.seed, "episode_index": episode,
+                "start_gap": reset["start_gap"],
+                "lateral_offset": list(reset["lateral_offset"]),
+                "start_gap_range": list(args.start_gap_range),
+                "lateral_offset_max": args.lateral_offset_max,
+                "controller": "ClassicalInsertionExpert",
+            })
+        print(f"{name}: {summary['reason']}, "
+              f"depth={summary['final_depth'] * 1000:.3f} mm, "
+              f"peak force={summary['peak_force']:.2f} N, "
+              f"steps={summary['steps']}", flush=True)
+        successes += summary["success"]
     if output is not None:
         print(f"Saved {args.episodes} episodes in {output}")
     print(f"Successful insertions: {successes}/{args.episodes}")
