@@ -11,7 +11,7 @@ ENGAGING_USER="${ENGAGING_USER:-proctort}"
 # Login host used by rsync/ssh from your laptop.
 ENGAGING_HOST="${ENGAGING_HOST:-orcd-login.mit.edu}"
 # Fast storage for code, environment, datasets and checkpoints (not $HOME).
-ENGAGING_SCRATCH="${ENGAGING_SCRATCH:-/orcd/scratch/orcd/012/proctort}"
+ENGAGING_SCRATCH="${ENGAGING_SCRATCH:-/orcd/scratch/orcd/013/proctort}"
 # Repository checkout on Engaging.
 ENGAGING_REPO="${ENGAGING_REPO:-$ENGAGING_SCRATCH/6.4212-Project}"
 # Where datasets and checkpoints live on Engaging.

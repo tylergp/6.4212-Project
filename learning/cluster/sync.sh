@@ -16,6 +16,11 @@ REMOTE="$ENGAGING_USER@$ENGAGING_HOST"
 case "${1:-}" in
     push-data)
         src="${2:?usage: sync.sh push-data <dataset directory>}"
+        if [[ ! -f "${src%/}/dataset.npz" ]]; then
+            echo "No ${src%/}/dataset.npz here. Run push-data on the computer that built" \
+                 "the dataset (your laptop), from the repository root." >&2
+            exit 1
+        fi
         ssh "$REMOTE" "mkdir -p '$ENGAGING_DATA'"
         rsync -avz --progress "${src%/}" "$REMOTE:$ENGAGING_DATA/"
         ;;
