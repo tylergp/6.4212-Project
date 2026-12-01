@@ -4,12 +4,12 @@ MIT 6.4212 final project comparing classical force-feedback control with
 behavior cloning for connector insertion in Drake. Vision is the primary
 extension after the state-based system works.
 
-[Full-insertion trial results and 20 videos](docs/results/full_insertion/README.md)
+[Full-insertion trial results and 20 videos](results/full_insertion/README.md)
 
 Reproduce the force-control trials in the Drake environment (`uv sync --group eval`):
 
 ```bash
-python evaluation/compare_force_methods.py --methods anisotropic+unload+guided_search --episodes 20 --seed 9100 --video-dir docs/results/full_insertion/videos --github-report --output docs/results/full_insertion/trials.json
+python evaluation/compare_force_methods.py --methods anisotropic+unload+guided_search --episodes 20 --seed 9100 --video-dir results/full_insertion/videos --github-report --output results/full_insertion/trials.json
 ```
 
 ## Repository layout
@@ -53,4 +53,4 @@ dimensions and coordinate frames.
 
 Keep source code and small configuration files in Git. Keep generated datasets
 and checkpoints outside commits. Selected trial videos and results live in
-`docs/results/`.
+`results/full_insertion/`.

@@ -19,3 +19,4 @@ Thumbs.db
 !/data/README.md
 /results/*
 !/results/README.md
+!/results/full_insertion/

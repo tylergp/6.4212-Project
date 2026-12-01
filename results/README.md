@@ -1,5 +1,8 @@
-# Local results
+# Results
 
-Place trial logs, checkpoints, plots, and videos here. Contents other than this
-README are ignored by Git. Copy selected small final figures into `docs/` when
-they should be versioned with the report.
+**[Full-insertion results: 20 trials and videos](full_insertion/README.md)**
+
+The published trial table includes initial position/rotation errors, peak
+insertion force, solve time, recovery use, and an MP4 for every trial.
+
+Other local trial logs, checkpoints, and temporary outputs remain ignored by Git.
