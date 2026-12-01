@@ -130,7 +130,8 @@ def write_index(output, reference_path, reports, status):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workers", type=int, default=4)
-    parser.add_argument("--reference", type=Path, default=ROOT / "results/full_insertion/trials.json")
+    parser.add_argument("--reference", type=Path,
+                        default=ROOT / "results/controller_comparison/anisotropic_unload_guided_search/trials.json")
     parser.add_argument("--output", type=Path, default=ROOT / "results/controller_comparison")
     args = parser.parse_args()
     if not 1 <= args.workers <= 4:

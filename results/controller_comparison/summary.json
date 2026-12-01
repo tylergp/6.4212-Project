@@ -10,7 +10,7 @@
     "anisotropic+unload+dither": "complete",
     "anisotropic+unload+guided_search": "complete"
   },
-  "reference": "results/full_insertion/trials.json",
+  "reference": "results/controller_comparison/anisotropic_unload_guided_search/trials.json",
   "methods": [
     {
       "method": "rcc",
@@ -114,7 +114,7 @@
       "timeouts": 0,
       "recovery_trials": 0,
       "total_recoveries": 0,
-      "report": "../full_insertion/trials.json"
+      "report": "anisotropic_unload_guided_search/trials.json"
     }
   ]
 }

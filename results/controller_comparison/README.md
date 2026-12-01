@@ -15,7 +15,7 @@ Mean solve time includes **successful trials only**. Recovery trials counts atte
 | Anisotropic damping + unload | 20/20 | 26.11 | 25.28 | 0 | 0 | 0 | [Trials + videos](anisotropic_unload/README.md) |
 | Remote-center + anisotropic damping + unload | 15/20 | 26.11 | 56.68 | 5 | 0 | 0 | [Trials + videos](rcc_anisotropic_unload/README.md) |
 | Anisotropic damping + unload + dither | 20/20 | 26.11 | 25.28 | 0 | 0 | 0 | [Trials + videos](anisotropic_unload_dither/README.md) |
-| Anisotropic damping + unload + guided recovery | 20/20 | 26.11 | 25.28 | 0 | 0 | 0 | [Trials + videos](../full_insertion/README.md) |
+| Anisotropic damping + unload + guided recovery | 20/20 | 26.11 | 25.28 | 0 | 0 | 0 | [Trials + videos](anisotropic_unload_guided_search/README.md) |
 
 [All trial metrics (CSV)](all_trials.csv) · [Summary data](summary.json)
 

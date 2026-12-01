@@ -44,7 +44,7 @@
   "contact_model": "point",
   "discrete_contact_approximation": "SAP",
   "start_distribution": "uniform radius and direction; simultaneous XY translation and XY tilt",
-  "replay_source": "results/full_insertion/trials.json",
+  "replay_source": "results/controller_comparison/anisotropic_unload_guided_search/trials.json",
   "success_criterion": "table-contact",
   "goal_depth": 0.04,
   "insertion_force": 2.5,
@@ -801,5 +801,6 @@
     "OMP_NUM_THREADS": "1",
     "OPENBLAS_NUM_THREADS": "1",
     "MKL_NUM_THREADS": "1"
-  }
+  },
+  "collection_replay_source": "results/full_insertion/trials.json"
 }
