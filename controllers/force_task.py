@@ -31,7 +31,8 @@ from pydrake.all import AngleAxis, RigidTransform, RotationMatrix
 from controllers.contact_insertion import ContactInsertionController
 from controllers.direct_insertion import DirectInsertionEnv, run_episode
 from controllers.force_task_spec import (  # noqa: F401  (re-exported)
-    CONTROLLER_METHODS, FORCE_TASK, ForceTaskConfig, sample_force_reset,
+    CONTROLLER_METHODS, FORCE_TASK, CommandPerturbation, ForceTaskConfig,
+    sample_force_reset,
 )
 
 
@@ -80,16 +81,26 @@ class ContactInsertionExpert:
     (as in compare_force_methods.SensorInterface) plus the biased estimate.
     It is rebuilt for each trial in begin_trial(). For demonstrations it also
     logs the previous command it received and its internal phase/mode per step.
+
+    With a CommandPerturbation (noise-injected collection), the robot executes
+    the expert's command plus a small noise increment. The expert always works
+    from the executed command, as it normally does, and its command is logged
+    as the label (log["expert_command_pose"]): the expert's answer for the
+    state the robot is actually in. (An earlier version kept a separate
+    "clean" reference; the controller's clip of its target to within
+    +0.1/-0.2 mm of the measured tip then ratcheted that reference away from
+    the hole, so no episode succeeded.)
     """
 
     MODES = {"insert": 0, "unload": 1, "dither": 2}
     PHASES = {"insert": 0, "approach": 1}
 
-    def __init__(self, env, method="anisotropic"):
+    def __init__(self, env, method="anisotropic", perturbation=None):
         if set(method.split("+")) - set(CONTROLLER_METHODS):
             raise ValueError(f"unknown contact controller method {method!r}")
         self.env = env
         self.method = method
+        self.perturbation = perturbation
         self.controller = None
         self.log = None
 
@@ -102,19 +113,63 @@ class ContactInsertionExpert:
 
     def reset(self):
         self.controller.reset()
-        self.log = {"previous_command_pose": [], "expert_mode": [], "expert_phase": []}
+        self.log = {"previous_command_pose": [], "expert_command_pose": [],
+                    "expert_mode": [], "expert_phase": []}
 
     def act(self, obs):
-        self.log["previous_command_pose"].append(np.asarray(obs["command_pose"]).copy())
-        command = self.controller.act({key: obs[key] for key in (
-            "tip_pose", "command_pose", "contact_wrench")})
+        executed = np.asarray(obs["command_pose"]).copy()
+        self.log["previous_command_pose"].append(executed)
+        command = np.asarray(self.controller.act({
+            "tip_pose": obs["tip_pose"], "command_pose": executed,
+            "contact_wrench": obs["contact_wrench"]}))
+        self.log["expert_command_pose"].append(command.copy())
         self.log["expert_mode"].append(self.MODES.get(self.controller.mode, -1))
         self.log["expert_phase"].append(self.PHASES.get(self.controller.phase, -1))
+        if self.perturbation is not None:
+            return self.perturbation.apply(command, self.env.control_dt)
         return command
 
     @property
     def recoveries(self):
         return self.controller.recoveries if self.controller else 0
+
+
+class RelabelingController:
+    """DAgger: execute a learned policy while the expert labels every state.
+
+    Each step the expert is queried on the state the policy actually reached
+    (its reference is the executed command, as for any controller), and its
+    command is logged as the label; the robot executes the policy's command,
+    or with probability beta per episode the expert's (DAgger's beta mixing).
+    """
+
+    def __init__(self, expert, policy, beta=0.0, rng=None):
+        self.expert = expert
+        self.policy = policy
+        self.beta = float(beta)
+        self.rng = rng or np.random.default_rng(0)
+        self.use_expert = False
+
+    @property
+    def log(self):
+        return self.expert.log
+
+    @property
+    def recoveries(self):
+        return self.expert.recoveries
+
+    def begin_trial(self, estimate):
+        self.expert.begin_trial(estimate)
+        self.use_expert = bool(self.rng.random() < self.beta)
+
+    def reset(self):
+        self.expert.reset()
+        self.policy.reset()
+
+    def act(self, obs):
+        label = self.expert.act(obs)
+        command = self.policy.act(obs)
+        return label if self.use_expert else command
 
 
 def run_force_episode(env, controller, reset, record=False):
