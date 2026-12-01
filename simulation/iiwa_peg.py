@@ -15,6 +15,10 @@ from pydrake.multibody.parsing import (
     ProcessModelDirectives,
 )
 
+GRIPPER_POSITIONS = (-0.0025, 0.0025)
+SOCKET_DEPTH = 0.040
+SOCKET_ENTRANCE = (0.55, 0.0, SOCKET_DEPTH)
+
 ASSEMBLY = """
 directives:
 - add_directives:
@@ -33,7 +37,7 @@ directives:
 
 - add_model:
     name: table
-    file: package://manipulation/hydro/extra_heavy_duty_table_surface_only_collision.sdf
+    file: package://project_assets/table.sdf
 - add_weld:
     parent: world
     child: table::link
@@ -42,14 +46,14 @@ directives:
 """
 
 def add_socket(plant, parser):
-    """Weld the 96-sided socket with an 11 mm bore and 3 mm chamfer."""
+    """Weld the 40 mm-deep socket with an 11 mm bore and 3 mm chamfer."""
     socket_path = Path(__file__).resolve().parents[1] / "assets" / "socket.sdf"
     socket = parser.AddModels(str(socket_path))[0]
     plant.WeldFrames(
         plant.world_frame(),
         plant.GetFrameByName("socket_body", socket),
         RigidTransform(RotationMatrix.MakeXRotation(3.141592653589793),
-                       [0.55, 0.0, 0.020]),
+                       SOCKET_ENTRANCE),
     )
 
 
@@ -68,6 +72,11 @@ def build_assembly(meshcat=None):
     directives = LoadModelDirectivesFromString(ASSEMBLY)
     ProcessModelDirectives(directives, parser)
     add_socket(plant, parser)
+    for name, position in zip(
+        ("left_finger_sliding_joint", "right_finger_sliding_joint"),
+        GRIPPER_POSITIONS,
+    ):
+        plant.GetJointByName(name).set_default_translation(position)
     plant.Finalize()
 
     if meshcat is not None:

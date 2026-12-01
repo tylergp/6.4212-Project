@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<sdf version="1.7">
+<sdf xmlns:drake="http://drake.mit.edu" version="1.7">
   <model name="peg">
     <!-- SI units. Uniform solid cylinder: mass 0.1 kg, radius 5 mm, length 50 mm. -->
     <link name="peg_body">
@@ -25,6 +25,10 @@
         </material>
       </visual>
       <collision name="peg_collision">
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
         <geometry>
           <cylinder>
             <radius>0.005</radius>

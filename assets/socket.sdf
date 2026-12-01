@@ -1066,6 +1066,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_01">
         <pose>0 0 0 0 0 0.0654498469497874</pose>
@@ -1075,6 +1079,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_02">
         <pose>0 0 0 0 0 0.130899693899575</pose>
@@ -1084,6 +1092,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_03">
         <pose>0 0 0 0 0 0.196349540849362</pose>
@@ -1093,6 +1105,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_04">
         <pose>0 0 0 0 0 0.261799387799149</pose>
@@ -1102,6 +1118,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_05">
         <pose>0 0 0 0 0 0.327249234748937</pose>
@@ -1111,6 +1131,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_06">
         <pose>0 0 0 0 0 0.392699081698724</pose>
@@ -1120,6 +1144,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_07">
         <pose>0 0 0 0 0 0.458148928648511</pose>
@@ -1129,6 +1157,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_08">
         <pose>0 0 0 0 0 0.523598775598299</pose>
@@ -1138,6 +1170,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_09">
         <pose>0 0 0 0 0 0.589048622548086</pose>
@@ -1147,6 +1183,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_10">
         <pose>0 0 0 0 0 0.654498469497874</pose>
@@ -1156,6 +1196,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_11">
         <pose>0 0 0 0 0 0.719948316447661</pose>
@@ -1165,6 +1209,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_12">
         <pose>0 0 0 0 0 0.785398163397448</pose>
@@ -1174,6 +1222,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_13">
         <pose>0 0 0 0 0 0.850848010347236</pose>
@@ -1183,6 +1235,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_14">
         <pose>0 0 0 0 0 0.916297857297023</pose>
@@ -1192,6 +1248,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_15">
         <pose>0 0 0 0 0 0.98174770424681</pose>
@@ -1201,6 +1261,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_16">
         <pose>0 0 0 0 0 1.0471975511966</pose>
@@ -1210,6 +1274,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_17">
         <pose>0 0 0 0 0 1.11264739814639</pose>
@@ -1219,6 +1287,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_18">
         <pose>0 0 0 0 0 1.17809724509617</pose>
@@ -1228,6 +1300,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_19">
         <pose>0 0 0 0 0 1.24354709204596</pose>
@@ -1237,6 +1313,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_20">
         <pose>0 0 0 0 0 1.30899693899575</pose>
@@ -1246,6 +1326,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_21">
         <pose>0 0 0 0 0 1.37444678594553</pose>
@@ -1255,6 +1339,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_22">
         <pose>0 0 0 0 0 1.43989663289532</pose>
@@ -1264,6 +1352,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_23">
         <pose>0 0 0 0 0 1.50534647984511</pose>
@@ -1273,6 +1365,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_24">
         <pose>0 0 0 0 0 1.5707963267949</pose>
@@ -1282,6 +1378,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_25">
         <pose>0 0 0 0 0 1.63624617374468</pose>
@@ -1291,6 +1391,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_26">
         <pose>0 0 0 0 0 1.70169602069447</pose>
@@ -1300,6 +1404,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_27">
         <pose>0 0 0 0 0 1.76714586764426</pose>
@@ -1309,6 +1417,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_28">
         <pose>0 0 0 0 0 1.83259571459405</pose>
@@ -1318,6 +1430,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_29">
         <pose>0 0 0 0 0 1.89804556154383</pose>
@@ -1327,6 +1443,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_30">
         <pose>0 0 0 0 0 1.96349540849362</pose>
@@ -1336,6 +1456,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_31">
         <pose>0 0 0 0 0 2.02894525544341</pose>
@@ -1345,6 +1469,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_32">
         <pose>0 0 0 0 0 2.0943951023932</pose>
@@ -1354,6 +1482,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_33">
         <pose>0 0 0 0 0 2.15984494934298</pose>
@@ -1363,6 +1495,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_34">
         <pose>0 0 0 0 0 2.22529479629277</pose>
@@ -1372,6 +1508,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_35">
         <pose>0 0 0 0 0 2.29074464324256</pose>
@@ -1381,6 +1521,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_36">
         <pose>0 0 0 0 0 2.35619449019234</pose>
@@ -1390,6 +1534,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_37">
         <pose>0 0 0 0 0 2.42164433714213</pose>
@@ -1399,6 +1547,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_38">
         <pose>0 0 0 0 0 2.48709418409192</pose>
@@ -1408,6 +1560,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_39">
         <pose>0 0 0 0 0 2.55254403104171</pose>
@@ -1417,6 +1573,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_40">
         <pose>0 0 0 0 0 2.61799387799149</pose>
@@ -1426,6 +1586,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_41">
         <pose>0 0 0 0 0 2.68344372494128</pose>
@@ -1435,6 +1599,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_42">
         <pose>0 0 0 0 0 2.74889357189107</pose>
@@ -1444,6 +1612,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_43">
         <pose>0 0 0 0 0 2.81434341884086</pose>
@@ -1453,6 +1625,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_44">
         <pose>0 0 0 0 0 2.87979326579064</pose>
@@ -1462,6 +1638,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_45">
         <pose>0 0 0 0 0 2.94524311274043</pose>
@@ -1471,6 +1651,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_46">
         <pose>0 0 0 0 0 3.01069295969022</pose>
@@ -1480,6 +1664,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_47">
         <pose>0 0 0 0 0 3.07614280664001</pose>
@@ -1489,6 +1677,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_48">
         <pose>0 0 0 0 0 3.14159265358979</pose>
@@ -1498,6 +1690,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_49">
         <pose>0 0 0 0 0 3.20704250053958</pose>
@@ -1507,6 +1703,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_50">
         <pose>0 0 0 0 0 3.27249234748937</pose>
@@ -1516,6 +1716,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_51">
         <pose>0 0 0 0 0 3.33794219443915</pose>
@@ -1525,6 +1729,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_52">
         <pose>0 0 0 0 0 3.40339204138894</pose>
@@ -1534,6 +1742,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_53">
         <pose>0 0 0 0 0 3.46884188833873</pose>
@@ -1543,6 +1755,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_54">
         <pose>0 0 0 0 0 3.53429173528852</pose>
@@ -1552,6 +1768,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_55">
         <pose>0 0 0 0 0 3.5997415822383</pose>
@@ -1561,6 +1781,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_56">
         <pose>0 0 0 0 0 3.66519142918809</pose>
@@ -1570,6 +1794,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_57">
         <pose>0 0 0 0 0 3.73064127613788</pose>
@@ -1579,6 +1807,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_58">
         <pose>0 0 0 0 0 3.79609112308767</pose>
@@ -1588,6 +1820,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_59">
         <pose>0 0 0 0 0 3.86154097003745</pose>
@@ -1597,6 +1833,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_60">
         <pose>0 0 0 0 0 3.92699081698724</pose>
@@ -1606,6 +1846,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_61">
         <pose>0 0 0 0 0 3.99244066393703</pose>
@@ -1615,6 +1859,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_62">
         <pose>0 0 0 0 0 4.05789051088682</pose>
@@ -1624,6 +1872,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_63">
         <pose>0 0 0 0 0 4.1233403578366</pose>
@@ -1633,6 +1885,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_64">
         <pose>0 0 0 0 0 4.18879020478639</pose>
@@ -1642,6 +1898,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_65">
         <pose>0 0 0 0 0 4.25424005173618</pose>
@@ -1651,6 +1911,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_66">
         <pose>0 0 0 0 0 4.31968989868597</pose>
@@ -1660,6 +1924,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_67">
         <pose>0 0 0 0 0 4.38513974563575</pose>
@@ -1669,6 +1937,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_68">
         <pose>0 0 0 0 0 4.45058959258554</pose>
@@ -1678,6 +1950,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_69">
         <pose>0 0 0 0 0 4.51603943953533</pose>
@@ -1687,6 +1963,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_70">
         <pose>0 0 0 0 0 4.58148928648512</pose>
@@ -1696,6 +1976,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_71">
         <pose>0 0 0 0 0 4.6469391334349</pose>
@@ -1705,6 +1989,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_72">
         <pose>0 0 0 0 0 4.71238898038469</pose>
@@ -1714,6 +2002,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_73">
         <pose>0 0 0 0 0 4.77783882733448</pose>
@@ -1723,6 +2015,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_74">
         <pose>0 0 0 0 0 4.84328867428426</pose>
@@ -1732,6 +2028,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_75">
         <pose>0 0 0 0 0 4.90873852123405</pose>
@@ -1741,6 +2041,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_76">
         <pose>0 0 0 0 0 4.97418836818384</pose>
@@ -1750,6 +2054,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_77">
         <pose>0 0 0 0 0 5.03963821513363</pose>
@@ -1759,6 +2067,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_78">
         <pose>0 0 0 0 0 5.10508806208341</pose>
@@ -1768,6 +2080,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_79">
         <pose>0 0 0 0 0 5.1705379090332</pose>
@@ -1777,6 +2093,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_80">
         <pose>0 0 0 0 0 5.23598775598299</pose>
@@ -1786,6 +2106,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_81">
         <pose>0 0 0 0 0 5.30143760293278</pose>
@@ -1795,6 +2119,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_82">
         <pose>0 0 0 0 0 5.36688744988256</pose>
@@ -1804,6 +2132,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_83">
         <pose>0 0 0 0 0 5.43233729683235</pose>
@@ -1813,6 +2145,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_84">
         <pose>0 0 0 0 0 5.49778714378214</pose>
@@ -1822,6 +2158,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_85">
         <pose>0 0 0 0 0 5.56323699073193</pose>
@@ -1831,6 +2171,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_86">
         <pose>0 0 0 0 0 5.62868683768171</pose>
@@ -1840,6 +2184,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_87">
         <pose>0 0 0 0 0 5.6941366846315</pose>
@@ -1849,6 +2197,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_88">
         <pose>0 0 0 0 0 5.75958653158129</pose>
@@ -1858,6 +2210,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_89">
         <pose>0 0 0 0 0 5.82503637853107</pose>
@@ -1867,6 +2223,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_90">
         <pose>0 0 0 0 0 5.89048622548086</pose>
@@ -1876,6 +2236,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_91">
         <pose>0 0 0 0 0 5.95593607243065</pose>
@@ -1885,6 +2249,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_92">
         <pose>0 0 0 0 0 6.02138591938044</pose>
@@ -1894,6 +2262,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_93">
         <pose>0 0 0 0 0 6.08683576633022</pose>
@@ -1903,6 +2275,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_94">
         <pose>0 0 0 0 0 6.15228561328001</pose>
@@ -1912,6 +2288,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
       <collision name="sector_95">
         <pose>0 0 0 0 0 6.2177354602298</pose>
@@ -1921,6 +2301,10 @@
             <drake:declare_convex />
           </mesh>
         </geometry>
+        <drake:proximity_properties>
+          <drake:mu_static>0.3</drake:mu_static>
+          <drake:mu_dynamic>0.2</drake:mu_dynamic>
+        </drake:proximity_properties>
       </collision>
     </link>
   </model>

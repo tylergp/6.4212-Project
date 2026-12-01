@@ -8,9 +8,9 @@ Saving is off by default. --save-data writes one dataset per episode.
 --headless independently controls whether Meshcat is shown.
 
 Uses ASSEMBLY and add_socket from simulation/iiwa_peg.py and assets/peg.sdf.
-The existing socket is 20 mm tall, its entrance is at world z = 0.020 m,
+The socket is 40 mm tall, its entrance is at world z = 0.040 m,
 and its center is world (0.55, 0). Positive depth and action point downward.
-The pin remains welded to the WSG body. The gripper fingers stay 20 mm apart.
+The pin is welded to the WSG body with the fingers positioned at its surface.
 
 Two command interfaces with one low-level controller:
     step_pose(X_WT_cmd)  commanded peg-tip pose, a 4x4 matrix or RigidTransform.
@@ -96,7 +96,7 @@ from pydrake.multibody.parsing import (
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from simulation.iiwa_peg import ASSEMBLY, add_socket
+from simulation.iiwa_peg import ASSEMBLY, GRIPPER_POSITIONS, SOCKET_DEPTH, SOCKET_ENTRANCE, add_socket
 
 SCHEMA_VERSION = 2
 DEFAULT_START_GAP_RANGE = (0.005, 0.020)
@@ -118,18 +118,22 @@ class DirectInsertionEnv:
     def __init__(self, meshcat=None):
         self.control_dt = 0.020
         self.max_speed = 0.005
-        self.goal_depth = 0.015
+        self.goal_depth = SOCKET_DEPTH
+        self.command_depth_margin = 0.0
         self.depth_tolerance = 0.00015
         self.velocity_tolerance = 0.0005
         self.lateral_tolerance = 0.0001
+        self.require_lateral_alignment = True
+        self.seat_on_table = False
+        self.table_contact_min_force = 0.1
         self.hold_time = 0.20
-        self.timeout = 15.0
-        self.force_limit = 20.0
+        self.timeout = 30.0
+        self.force_limit = 30.0
         # Environment limits applied to every pose command (expert or learned)
         self.max_step_translation = 0.001  # m per control step
         self.max_step_rotation = 0.01  # rad per control step
         self.max_lateral_offset = 0.005  # m,
-        self.socket_entrance = np.array([0.55, 0.0, 0.020])
+        self.socket_entrance = np.array(SOCKET_ENTRANCE)
         self.insertion_axis = np.array([0.0, 0.0, -1.0])
         self.meshcat = meshcat
 
@@ -151,6 +155,7 @@ class DirectInsertionEnv:
         self.peg = self.plant.GetModelInstanceByName("peg")
         self.tip = self.plant.GetFrameByName("peg_tip", self.peg)
         self.peg_body = self.plant.GetBodyByName("peg_body", self.peg)
+        self.table_body = self.plant.GetBodyByName("link", self.plant.GetModelInstanceByName("table"))
         self.world = self.plant.world_frame()
         arm_joints = [self.plant.GetJointByName(f"iiwa_joint_{i}", self.iiwa)
                       for i in range(1, 8)]
@@ -159,6 +164,7 @@ class DirectInsertionEnv:
         self.tip_rotation = RotationMatrix.MakeXRotation(np.pi)
         # Socket entrance frame S - aligned tip orientation, +Z into the hole
         self.X_WS = RigidTransform(self.tip_rotation, self.socket_entrance)
+        self.command_limit_pose = None
 
         # Include both arm and fingers, and the pin's welded mass, in dynamics.
         n = self.plant.num_positions()
@@ -188,7 +194,7 @@ class DirectInsertionEnv:
         self.kinematic_context = self.plant.CreateDefaultContext()
         self.plant.SetPositions(self.kinematic_context, self.iiwa,
                                [0.0, 0.4, 0.0, -1.6, 0.0, 1.2, 0.0])
-        self.plant.SetPositions(self.kinematic_context, self.wsg, [-0.010, 0.010])
+        self.plant.SetPositions(self.kinematic_context, self.wsg, GRIPPER_POSITIONS)
         self.seed = self.plant.GetPositions(self.kinematic_context).copy()
         self.ik = InverseKinematics(self.plant, self.kinematic_context)
         self.position_constraint = self.ik.AddPositionConstraint(
@@ -223,9 +229,27 @@ class DirectInsertionEnv:
     def command_depth(self):
         return self.depth_of(self.command_pose.translation())
 
-    def _joint_target(self, position, previous_q):
+    def _joint_target(self, position, previous_q, rotation=None):
         """Full IK for an aligned tip orientation at a world position."""
         target = np.asarray(position, dtype=float)
+        if rotation is not None:
+            ik = InverseKinematics(self.plant, self.kinematic_context)
+            ik.AddPositionConstraint(self.tip, np.zeros(3), self.world,
+                                     target - 1e-6, target + 1e-6)
+            ik.AddOrientationConstraint(self.world, rotation, self.tip,
+                                        RotationMatrix(), 1e-5)
+            for index in self.plant.GetJointIndices(self.wsg):
+                joint = self.plant.get_joint(index)
+                if joint.num_positions() == 1:
+                    i = joint.position_start()
+                    ik.prog().AddBoundingBoxConstraint(
+                        previous_q[i], previous_q[i], ik.q()[i:i + 1])
+            ik.prog().AddQuadraticErrorCost(np.eye(previous_q.size), previous_q, ik.q())
+            ik.prog().SetInitialGuess(ik.q(), previous_q)
+            result = Solve(ik.prog())
+            if not result.is_success():
+                raise RuntimeError("IK failed for the tilted insertion start")
+            return result.GetSolution(ik.q())
         # 1 micron target tolerance is well below the 0.5 mm radial clearance.
         self.position_constraint.UpdateLowerBound(target - 1e-6)
         self.position_constraint.UpdateUpperBound(target + 1e-6)
@@ -271,9 +295,14 @@ class DirectInsertionEnv:
         previous = self.command_pose
         p_prev = previous.translation()
         p = np.array(X_WT_requested.translation(), dtype=float)
-        overshoot = self.depth_of(p) - self.goal_depth
+        limit_axis = self.insertion_axis
+        limit_depth = self.depth_of(p)
+        if self.command_limit_pose is not None:
+            limit_axis = self.command_limit_pose.rotation().matrix()[:, 2]
+            limit_depth = float(limit_axis @ (p - self.command_limit_pose.translation()))
+        overshoot = limit_depth - (self.goal_depth + self.command_depth_margin)
         if overshoot > 0.0:
-            p = p - overshoot * self.insertion_axis
+            p = p - overshoot * limit_axis
         delta = p - p_prev
         distance = float(np.linalg.norm(delta))
         if distance > self.max_step_translation:
@@ -315,6 +344,7 @@ class DirectInsertionEnv:
         )
         force = np.zeros(3)
         torque = np.zeros(3)
+        table_force = np.zeros(3)
         for i in range(contacts.num_point_pair_contacts()):
             contact = contacts.point_pair_contact_info(i)
             # contact_force() is the force on body B, applied at the contact point
@@ -325,6 +355,9 @@ class DirectInsertionEnv:
             else:
                 continue
             force += f
+            if (contact.bodyA_index() == self.table_body.index()
+                    or contact.bodyB_index() == self.table_body.index()):
+                table_force += f
             torque += np.cross(contact.contact_point() - position, f)
 
         return {
@@ -346,6 +379,7 @@ class DirectInsertionEnv:
             "lateral_error": lateral,
             "axial_force": float(-self.insertion_axis @ force),
             "pin_contact_force_norm": float(np.linalg.norm(force)),
+            "peg_table_contact_force_norm": float(np.linalg.norm(table_force)),
         }
 
     def _measure(self):
@@ -355,15 +389,21 @@ class DirectInsertionEnv:
         return observation, info
 
 
-    def reset(self, start_gap=0.010, lateral_offset=(0.0, 0.0)):
+    def reset(self, start_gap=0.010, lateral_offset=(0.0, 0.0),
+              rotation_offset=(0.0, 0.0, 0.0)):
         """Start above the hole, at rest, with an aligned tip orientation.
 
         start_gap: height of the tip above the entrance along the axis (m).
         lateral_offset: world (x, y) offset of the tip from the socket axis (m).
+        rotation_offset: world rotation vector applied to the aligned pose (rad).
         """
         if not 0.001 <= start_gap <= 0.030:
             raise ValueError("start_gap must be between 0.001 and 0.030 m")
         lateral_offset = np.asarray(lateral_offset, dtype=float)
+        rotation_offset = np.asarray(rotation_offset, dtype=float)
+        if (rotation_offset.shape != (3,) or not np.all(np.isfinite(rotation_offset))
+                or np.linalg.norm(rotation_offset) > np.deg2rad(20)):
+            raise ValueError("rotation_offset must be finite with magnitude <= 20 degrees")
         if (lateral_offset.shape != (2,)
                 or np.linalg.norm(lateral_offset) > self.max_lateral_offset):
             raise ValueError("lateral_offset must be a world (x, y) pair with "
@@ -376,8 +416,14 @@ class DirectInsertionEnv:
         )
         start = (self.socket_entrance - start_gap * self.insertion_axis
                  + np.array([lateral_offset[0], lateral_offset[1], 0.0]))
-        self.q_command = self._joint_target(start, self.seed)
-        self.command_pose = RigidTransform(self.tip_rotation, start)
+        angle = np.linalg.norm(rotation_offset)
+        rotation = self.tip_rotation
+        if angle > 1e-12:
+            rotation = RotationMatrix(AngleAxis(angle, rotation_offset / angle)) @ rotation
+            self.q_command = self._joint_target(start, self.seed, rotation=rotation)
+        else:
+            self.q_command = self._joint_target(start, self.seed)
+        self.command_pose = RigidTransform(rotation, start)
         self.plant.SetPositions(self.plant_context, self.q_command)
         self.plant.SetVelocities(self.plant_context,
                                  np.zeros(self.plant.num_velocities()))
@@ -437,14 +483,26 @@ class DirectInsertionEnv:
         if not np.all(np.isfinite(observation)):
             raise RuntimeError("Nonfinite simulation state")
 
-        settled = (
-            abs(info["remaining_depth"]) <= self.depth_tolerance
-            and abs(info["axial_velocity"]) <= self.velocity_tolerance
-            and info["lateral_error"] <= self.lateral_tolerance
-        )
-        self.stable_time = self.stable_time + self.control_dt if settled else 0.0
-        success = self.stable_time >= self.hold_time - 1e-9
+        seated = abs(info["remaining_depth"]) <= self.depth_tolerance
+        if self.seat_on_table:
+            seated = (abs(info["remaining_depth"]) <= 0.001
+                      and info["peg_table_contact_force_norm"] >= self.table_contact_min_force)
+        if self.seat_on_table:
+            success = seated
+        else:
+            settled = (
+                seated
+                and abs(info["axial_velocity"]) <= self.velocity_tolerance
+                and (not self.require_lateral_alignment
+                     or info["lateral_error"] <= self.lateral_tolerance)
+            )
+            self.stable_time = self.stable_time + self.control_dt if settled else 0.0
+            success = self.stable_time >= self.hold_time - 1e-9
         excessive_force = info["pin_contact_force_norm"] > self.force_limit
+        if self.seat_on_table and success:
+            excessive_force = False  # First table contact is the terminal seating event.
+        else:
+            success = success and not excessive_force
         timed_out = self.context.get_time() >= self.timeout - 1e-9
         self.finished = success or excessive_force or timed_out
         reason = "running"
@@ -513,85 +571,102 @@ class ClassicalInsertionExpert:
 
 
 class ForceFeedbackInsertionExpert(ClassicalInsertionExpert):
-    """Pose-based admittance around the state-based alignment trajectory.
+    """Damped force/torque admittance for chamfer capture and insertion.
 
-    Contact wrench is measured on the peg about its tip in world coordinates.
-    Lateral force and torque deflect the reference in the direction of contact.
-    Axial resistance above force_target reverses the commanded axial velocity.
-    Bounded lateral/rotational spring-damper deflections decay after contact.
+    Contact compliance operates throughout insertion, including rotations about
+    X/Y. Axial reference lead is limited to avoid winding up against a blockage.
     """
 
-    def __init__(self, env, force_target=3.0):
+    def __init__(self, env, force_target=3.0, chamfer_capture=False):
         super().__init__(env)
         if not np.isfinite(force_target) or not 0 < force_target < env.force_limit:
             raise ValueError("force_target must lie between zero and the force limit")
         self.force_target = float(force_target)
-        self.translation_stiffness = 1000.0  # N/m
-        self.translation_damping = 100.0  # N s/m
-        self.rotation_stiffness = 50.0  # N m/rad
-        self.rotation_damping = 5.0  # N m s/rad
-        self.max_translation = 0.005  # m
-        self.max_rotation = 0.005  # rad
-        self.filter_time = 0.04  # s
+        self.chamfer_capture = chamfer_capture
+        self.lateral_damping = 1000.0  # N s/m
+        self.rotation_damping = 0.3  # N m s/rad
+        self.centering_gain = 1.0  # 1/s
+        self.orientation_gain = 1.0  # 1/s
+        self.max_lateral_speed = 0.002  # m/s
+        self.max_angular_speed = 0.15  # rad/s
+        self.compliance_point_offset = 0.020  # m ahead of the peg tip
+        self.max_reference_lead = 0.00005  # m
         self.reset()
 
     def reset(self):
-        self.translation_offset = np.zeros(3)
-        self.rotation_offset = np.zeros(3)
         self.filtered_wrench = np.zeros(6)
+        self.contact_seen = False
+        self.lateral_velocity = np.zeros(3)
 
     def act(self, obs):
-        dt = self.env.control_dt
-        axis = self.env.insertion_axis
-        # Remove the previous deflection before advancing the nominal path.
-        nominal_obs = dict(obs)
-        nominal_obs["command_pose"] = np.array(obs["command_pose"], copy=True)
-        nominal_obs["command_pose"][:3, 3] -= self.translation_offset
-        command = super().act(nominal_obs)
+        env = self.env
+        dt = env.control_dt
+        socket = as_rigid_transform(obs["socket_pose"])
+        axis = socket.rotation().matrix()[:, 2]
+        entrance = socket.translation()
+        def depth_of(position):
+            return float(axis @ (position - entrance))
 
-        alpha = dt / (self.filter_time + dt)
+        def lateral_of(position):
+            delta = position - entrance
+            return delta - axis * float(axis @ delta)
+        pose = as_rigid_transform(obs["tip_pose"])
+        depth = depth_of(pose.translation())
+        remaining_depth = env.goal_depth - depth
+        alpha = dt / (0.01 + dt)
         self.filtered_wrench += alpha * (
             np.asarray(obs["contact_wrench"]) - self.filtered_wrench
         )
         torque, force = self.filtered_wrench[:3], self.filtered_wrench[3:]
-        resistance = -float(axis @ force)
+        self.contact_seen |= float(obs["pin_contact_force_norm"]) > 0.1
         lateral_force = force - axis * float(axis @ force)
-        compliant_force = lateral_force
-        # Axial force-to-velocity admittance avoids accumulating a position
-        # reference against a blocked rim. Raw resistance also catches impacts.
-        resistance = max(resistance, float(obs["axial_force"]))
-        previous_depth = self.env.depth_of(nominal_obs["command_pose"][:3, 3])
-        requested_speed = (self.env.depth_of(command[:3, 3]) - previous_depth) / dt
-        approach_speed = requested_speed
-        if -0.001 < obs["depth"] < 0.001:
-            approach_speed = min(approach_speed, 0.001)
-        axial_speed = np.clip(
-            approach_speed * (1.0 - max(0.0, resistance) / self.force_target),
-            -0.001, self.env.max_speed,
+        centering_gain = 0.0 if self.contact_seen else self.centering_gain
+        if self.chamfer_capture and not self.contact_seen and depth < 0.003:
+            centering_gain = 0.0
+        lateral_velocity = (
+            -centering_gain * lateral_of(pose.translation())
+            + lateral_force / self.lateral_damping
         )
-        reference_depth = min(previous_depth, float(obs["depth"]) + 0.0001)
-        target_depth = min(self.env.goal_depth, reference_depth + axial_speed * dt)
-        command[:3, 3] += axis * (target_depth - self.env.depth_of(command[:3, 3]))
-        # Backward Euler discretization of B * offset_dot + K * offset = wrench.
-        self.translation_offset = (
-            self.translation_damping * self.translation_offset + dt * compliant_force
-        ) / (self.translation_damping + dt * self.translation_stiffness)
-        self.rotation_offset = (
-            self.rotation_damping * self.rotation_offset + dt * torque
-        ) / (self.rotation_damping + dt * self.rotation_stiffness)
-        translation_norm = np.linalg.norm(self.translation_offset)
-        if translation_norm > self.max_translation:
-            self.translation_offset *= self.max_translation / translation_norm
-        angle = np.linalg.norm(self.rotation_offset)
-        if angle > self.max_rotation:
-            self.rotation_offset *= self.max_rotation / angle
-            angle = self.max_rotation
-        command[:3, 3] += self.translation_offset
-        if angle > 1e-12:
-            command[:3, :3] = RotationMatrix(
-                AngleAxis(angle, self.rotation_offset / angle)
-            ).matrix() @ command[:3, :3]
-        return command
+        force_squared = float(force @ force)
+        if force_squared > 0.04:
+            pressure_center = np.cross(force, torque) / force_squared
+            pressure_center -= axis * float(axis @ pressure_center)
+            lateral_velocity -= 0.5 * pressure_center
+        speed = np.linalg.norm(lateral_velocity)
+        if speed > self.max_lateral_speed:
+            lateral_velocity *= self.max_lateral_speed / speed
+        self.lateral_velocity += dt / (0.03 + dt) * (
+            lateral_velocity - self.lateral_velocity)
+        lateral_velocity = self.lateral_velocity
+
+        resistance = max(0.0, -float(axis @ np.asarray(obs["contact_wrench"])[3:]), -float(axis @ force))
+        free_speed = min(0.002, max(0.0, 2.0 * remaining_depth))
+        if self.chamfer_capture and depth < 0.003:
+            free_speed = min(free_speed, 0.0005)
+        axial_speed = np.clip(free_speed - resistance * 0.001 / self.force_target,
+                              -0.002, 0.002)
+        rotation_error = (socket.rotation() @ pose.rotation().inverse()).ToAngleAxis()
+        orientation_gain = 0.0 if self.contact_seen else self.orientation_gain
+        if self.chamfer_capture and not self.contact_seen and depth < 0.003:
+            orientation_gain = 0.0
+        pivot_offset = self.compliance_point_offset * axis
+        pivot_torque = torque - np.cross(pivot_offset, force)
+        omega = (orientation_gain * rotation_error.angle() * rotation_error.axis()
+                 + pivot_torque / self.rotation_damping)
+        omega_norm = np.linalg.norm(omega)
+        if omega_norm > self.max_angular_speed:
+            omega *= self.max_angular_speed / omega_norm
+            omega_norm = self.max_angular_speed
+        reference = as_rigid_transform(obs["command_pose"])
+        rotation = reference.rotation()
+        if omega_norm > 1e-12:
+            rotation = RotationMatrix(AngleAxis(omega_norm * dt, omega / omega_norm)) @ rotation
+        position = reference.translation() + dt * (lateral_velocity + axial_speed * axis)
+        position -= dt * np.cross(omega, pivot_offset)
+        lead = depth_of(position) - depth
+        if lead > self.max_reference_lead:
+            position -= axis * (lead - self.max_reference_lead)
+        return RigidTransform(rotation, position).GetAsMatrix4()
 
 
 RECORD_KEYS = (
@@ -604,18 +679,19 @@ RECORD_KEYS = (
 
 
 def run_episode(env, controller, start_gap, lateral_offset=(0.0, 0.0),
-                record=False):
+                record=False, rotation_offset=(0.0, 0.0, 0.0)):
     """Run one closed-loop trial with any controller exposing act(obs)->pose.
 
     Returns (summary, fields). fields is None unless record is True.
     Controller exceptions (e.g. IK failures from an infeasible command) end
     the trial as a failure with reason "error: ...".
     """
-    observation = env.reset(start_gap, lateral_offset)
+    observation = env.reset(start_gap, lateral_offset, rotation_offset=rotation_offset)
     if hasattr(controller, "reset"):
         controller.reset()
     fields = {name: [] for name in RECORD_KEYS} if record else None
     peak_force = 0.0
+    peak_insertion_force = 0.0
     done = False
     after = env.observe()
     after.update(success=False, reason="running")
@@ -631,6 +707,9 @@ def run_episode(env, controller, start_gap, lateral_offset=(0.0, 0.0),
             break
         peak_force = max(peak_force, before["pin_contact_force_norm"],
                          after["pin_contact_force_norm"])
+        peak_insertion_force = max(peak_insertion_force, before["pin_contact_force_norm"])
+        if not (env.seat_on_table and after["success"]):
+            peak_insertion_force = max(peak_insertion_force, after["pin_contact_force_norm"])
         if fields is not None:
             row = {
                 "observations": observation.copy(),
@@ -656,12 +735,14 @@ def run_episode(env, controller, start_gap, lateral_offset=(0.0, 0.0),
 
     end_time = env.context.get_time()
     summary = {
+        "final_table_contact_force": after["peg_table_contact_force_norm"],
         "success": bool(after["success"]),
         "reason": after["reason"],
         "end_time": float(end_time),
-        "completion_time": (float(end_time - env.hold_time)
+        "completion_time": (float(end_time - (0.0 if env.seat_on_table else env.hold_time))
                             if after["success"] else float("nan")),
         "peak_force": float(peak_force),
+        "peak_insertion_force": float(peak_insertion_force),
         "final_depth": float(after["depth"]),
         "final_lateral_error": float(after["lateral_error"]),
         "steps": int(env.steps),
@@ -736,6 +817,10 @@ def main():
                         default="position")
     parser.add_argument("--force-target", type=float, default=3.0,
                         help="Axial resistance threshold for compliance, in N.")
+    parser.add_argument("--chamfer-capture", action="store_true",
+                        help="Retain lateral offset and tilt until contact, then guide insertion.")
+    parser.add_argument("--start-tilt-range-deg", type=float, nargs=2, default=[0.0, 0.0],
+                        help="Random initial tilt magnitude about world X/Y, in degrees.")
     parser.add_argument("--save-data", action="store_true",
                         help="Save episode datasets. Default is preview only.")
     parser.add_argument("--episodes", type=int, default=1)
@@ -750,9 +835,15 @@ def main():
     args = parser.parse_args()
     if args.episodes < 1:
         parser.error("--episodes must be positive")
+    tilt_min, tilt_max = args.start_tilt_range_deg
+    if not np.all(np.isfinite([tilt_min, tilt_max])) or not 0 <= tilt_min <= tilt_max <= 20:
+        parser.error("Tilt range must satisfy 0 <= MIN <= MAX <= 20 degrees")
     meshcat = None if args.headless else StartMeshcat()
     env = DirectInsertionEnv(meshcat)
-    expert = (ForceFeedbackInsertionExpert(env, args.force_target)
+    if args.controller == "force":
+        env.control_dt = 0.005
+        env.timeout = 25.0
+    expert = (ForceFeedbackInsertionExpert(env, args.force_target, args.chamfer_capture)
               if args.controller == "force" else ClassicalInsertionExpert(env))
     output = None
     if args.save_data:
@@ -768,6 +859,10 @@ def main():
     successes = 0
     for episode in range(args.episodes):
         reset = sample_reset(rng, args.start_gap_range, args.lateral_offset_max)
+        if tilt_max > 0:
+            tilt = np.deg2rad(rng.uniform(tilt_min, tilt_max))
+            angle = rng.uniform(0, 2 * np.pi)
+            reset["rotation_offset"] = (tilt * np.cos(angle), tilt * np.sin(angle), 0.0)
         summary, fields = run_episode(env, expert, record=output is not None,
                                       **reset)
         name = f"episode_{episode:04d}"
@@ -777,11 +872,13 @@ def main():
                 "seed": args.seed, "episode_index": episode,
                 "start_gap": reset["start_gap"],
                 "lateral_offset": list(reset["lateral_offset"]),
+                "rotation_offset": list(reset.get("rotation_offset", (0.0, 0.0, 0.0))),
                 "start_gap_range": list(args.start_gap_range),
                 "lateral_offset_max": args.lateral_offset_max,
                 "controller": type(expert).__name__,
                 "force_target": (expert.force_target
                                  if args.controller == "force" else None),
+                "chamfer_capture": args.chamfer_capture,
             })
         print(f"{name}: {summary['reason']}, "
               f"depth={summary['final_depth'] * 1000:.3f} mm, "

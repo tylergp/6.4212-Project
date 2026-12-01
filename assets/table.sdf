@@ -1,0 +1,160 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sdf xmlns:drake="http://drake.mit.edu" version="1.7">
+  <model name="work_table">
+    <link name="link">
+      <inertial>
+        <mass>53.5</mass>
+        <inertia>
+          <ixx>5.177409</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>4.843753753</iyy>
+          <iyz>0</iyz>
+          <izz>4.843753753</izz>
+        </inertia>
+      </inertial>
+      <kinematic>0</kinematic>
+      <visual name="back_right_leg">
+        <pose>-0.7424071991 -0.459317585302 0.381 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.112485939258 0.0656167979003 0.762</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.3 0.3 0.3 1</ambient>
+          <diffuse>0.7 0.7 0.7 1</diffuse>
+          <specular>0.01 0.01 0.01 1</specular>
+          <emissive>0 0 0 1</emissive>
+        </material>
+      </visual>
+      <visual name="front_left_leg">
+        <pose>0.7424071991 0.459317585302 0.381 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.112485939258 0.0656167979003 0.762</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.3 0.3 0.3 1</ambient>
+          <diffuse>0.7 0.7 0.7 1</diffuse>
+          <specular>0.01 0.01 0.01 1</specular>
+          <emissive>0 0 0 1</emissive>
+        </material>
+      </visual>
+      <visual name="left_crossbar">
+        <pose>0.7424071991 0 0.13335 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.112485939258 0.868766404199 0.05</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.3 0.3 0.3 1</ambient>
+          <diffuse>0.7 0.7 0.7 1</diffuse>
+          <specular>0.01 0.01 0.01 1</specular>
+          <emissive>0 0 0 1</emissive>
+        </material>
+      </visual>
+      <visual name="right_crossbar">
+        <pose>-0.7424071991 0 0.13335 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.112485939258 0.868766404199 0.05</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.3 0.3 0.3 1</ambient>
+          <diffuse>0.7 0.7 0.7 1</diffuse>
+          <specular>0.01 0.01 0.01 1</specular>
+          <emissive>0 0 0 1</emissive>
+        </material>
+      </visual>
+      <visual name="back_left_leg">
+        <pose>-0.7424071991 0.459317585302 0.381 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.112485939258 0.0656167979003 0.762</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.3 0.3 0.3 1</ambient>
+          <diffuse>0.7 0.7 0.7 1</diffuse>
+          <specular>0.01 0.01 0.01 1</specular>
+          <emissive>0 0 0 1</emissive>
+        </material>
+      </visual>
+      <visual name="front_right_leg">
+        <pose>0.7424071991 -0.459317585302 0.381 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.112485939258 0.0656167979003 0.762</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.3 0.3 0.3 1</ambient>
+          <diffuse>0.7 0.7 0.7 1</diffuse>
+          <specular>0.01 0.01 0.01 1</specular>
+          <emissive>0 0 0 1</emissive>
+        </material>
+      </visual>
+      <visual name="back_crossbar">
+        <pose>0 0.459317585302 0.13335 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>1.37502812148 0.0656167979003 0.05</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.3 0.3 0.3 1</ambient>
+          <diffuse>0.7 0.7 0.7 1</diffuse>
+          <specular>0.01 0.01 0.01 1</specular>
+          <emissive>0 0 0 1</emissive>
+        </material>
+      </visual>
+      <visual name="front_crossbar">
+        <pose>0 -0.459317585302 0.13335 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>1.37502812148 0.0656167979003 0.05</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.3 0.3 0.3 1</ambient>
+          <diffuse>0.7 0.7 0.7 1</diffuse>
+          <specular>0.01 0.01 0.01 1</specular>
+          <emissive>0 0 0 1</emissive>
+        </material>
+      </visual>
+      <visual name="visual1">
+        <pose>0 0 0.736 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>1.6 1 0.057</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.3 0.3 0.3 1</ambient>
+          <diffuse>0.7 0.7 0.7 1</diffuse>
+          <specular>0.01 0.01 0.01 1</specular>
+          <emissive>0 0 0 1</emissive>
+        </material>
+      </visual>
+      <collision name="surface">
+        <pose>0 0 0.736 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>1.6 1 0.057</size>
+          </box>
+        </geometry>
+        <drake:proximity_properties>
+          <drake:compliant_hydroelastic />
+          <drake:hydroelastic_modulus>1.0e7</drake:hydroelastic_modulus>
+        </drake:proximity_properties>
+      </collision>
+    </link>
+    <frame name="top_center">
+      <pose relative_to="link">0 0 0.7645 0 0 0</pose>
+    </frame>
+  </model>
+</sdf>

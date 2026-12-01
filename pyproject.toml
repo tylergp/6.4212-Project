@@ -20,6 +20,9 @@ train = [
 eval = [
     "scipy>=1.13",
     "matplotlib>=3.8",
+    "imageio>=2.38",
+    "imageio-ffmpeg>=0.6",
+    "pillow>=10",
 ]
 dev = [
     "pytest>=8",
