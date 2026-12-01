@@ -1,0 +1,766 @@
+{
+  "name": "force_out_of_distribution",
+  "task": "force",
+  "seed": 6000,
+  "offset_range_m": [
+    0.0025,
+    0.00325
+  ],
+  "tilt_range_deg": [
+    5.0,
+    7.0
+  ],
+  "start_gap_m": 0.001,
+  "trials": [
+    {
+      "trial_id": "force_out_of_distribution_000",
+      "split": "force_out_of_distribution",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        0.0029454469055379866,
+        -0.00032537759352683956
+      ],
+      "rotation_offset": [
+        -0.012669030541599924,
+        0.10320312166831289,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_out_of_distribution_001",
+      "split": "force_out_of_distribution",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        -0.0018600872523011646,
+        0.002405831029642562
+      ],
+      "rotation_offset": [
+        0.11122592549939994,
+        0.002009710927891567,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_out_of_distribution_002",
+      "split": "force_out_of_distribution",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        0.0014213850748800627,
+        0.0023422919645189285
+      ],
+      "rotation_offset": [
+        -0.059878302591959066,
+        -0.07157086397308067,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_out_of_distribution_003",
+      "split": "force_out_of_distribution",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        6.886477572956191e-05,
+        0.0026093157396664566
+      ],
+      "rotation_offset": [
+        -0.04201827401426867,
+        -0.10920593174202183,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_out_of_distribution_004",
+      "split": "force_out_of_distribution",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        -0.002101008355729291,
+        0.0016614662270783877
+      ],
+      "rotation_offset": [
+        -0.09870089179465566,
+        -0.03033931728450383,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_out_of_distribution_005",
+      "split": "force_out_of_distribution",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        0.002467193636121414,
+        -0.0018787411170087841
+      ],
+      "rotation_offset": [
+        0.07477484299761081,
+        0.04779326764444639,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_out_of_distribution_006",
+      "split": "force_out_of_distribution",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        0.0025472670157751062,
+        0.0004071806703753717
+      ],
+      "rotation_offset": [
+        -0.0941379539018609,
+        0.05151241740258128,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_out_of_distribution_007",
+      "split": "force_out_of_distribution",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        -0.0027470838172068096,
+        0.0009469286393137664
+      ],
+      "rotation_offset": [
+        0.09639037392064606,
+        -0.050946396298847396,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_out_of_distribution_008",
+      "split": "force_out_of_distribution",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        0.0026150040208822844,
+        -0.0012265673014535718
+      ],
+      "rotation_offset": [
+        -0.08825419120733755,
+        0.03171912666023275,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_out_of_distribution_009",
+      "split": "force_out_of_distribution",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        -0.002718025146267622,
+        -0.0010232296511200457
+      ],
+      "rotation_offset": [
+        0.03748092891787068,
+        -0.1041470962776803,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_out_of_distribution_010",
+      "split": "force_out_of_distribution",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        -0.0007359648647889961,
+        -0.002774872889779672
+      ],
+      "rotation_offset": [
+        0.03736554805288745,
+        -0.10844070073285245,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_out_of_distribution_011",
+      "split": "force_out_of_distribution",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        0.0014999856989413494,
+        -0.0028672722614831426
+      ],
+      "rotation_offset": [
+        -0.045075756741161384,
+        0.1037885611775279,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_out_of_distribution_012",
+      "split": "force_out_of_distribution",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        0.0024316515977616275,
+        0.0009452534358857396
+      ],
+      "rotation_offset": [
+        0.0982821916455151,
+        0.01332724278910358,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_out_of_distribution_013",
+      "split": "force_out_of_distribution",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        -0.002678413104056209,
+        0.0016392646215601656
+      ],
+      "rotation_offset": [
+        -0.04130803349638197,
+        0.09337495814951118,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_out_of_distribution_014",
+      "split": "force_out_of_distribution",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        0.00108867961793009,
+        0.0027596855448067687
+      ],
+      "rotation_offset": [
+        0.017852867614004377,
+        0.10168668629950292,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_out_of_distribution_015",
+      "split": "force_out_of_distribution",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        0.002228447427920667,
+        0.0015328857143963892
+      ],
+      "rotation_offset": [
+        -0.06657605834553686,
+        0.07536126502237225,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_out_of_distribution_016",
+      "split": "force_out_of_distribution",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        -0.001348946587182964,
+        -0.0028549266755286866
+      ],
+      "rotation_offset": [
+        0.11769000822506373,
+        -0.018286287353883705,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_out_of_distribution_017",
+      "split": "force_out_of_distribution",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        -0.001967215389451102,
+        -0.0015917274115646418
+      ],
+      "rotation_offset": [
+        -0.03181843982444545,
+        0.0833043428990361,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_out_of_distribution_018",
+      "split": "force_out_of_distribution",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        -0.0026460103572362274,
+        0.0005810759536392014
+      ],
+      "rotation_offset": [
+        0.021422930667868028,
+        -0.10291377693257081,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_out_of_distribution_019",
+      "split": "force_out_of_distribution",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        0.002346128225980869,
+        0.0010909141143056462
+      ],
+      "rotation_offset": [
+        0.061395042188917746,
+        0.09288055928779157,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_out_of_distribution_020",
+      "split": "force_out_of_distribution",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        0.003032850394208571,
+        -0.001095873522837691
+      ],
+      "rotation_offset": [
+        -0.08155408355713112,
+        -0.03178711169621255,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_out_of_distribution_021",
+      "split": "force_out_of_distribution",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        0.00038978428959934386,
+        0.002494392546407295
+      ],
+      "rotation_offset": [
+        0.03246617709169261,
+        0.09906196810157003,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_out_of_distribution_022",
+      "split": "force_out_of_distribution",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        -0.002267579227974104,
+        -0.002209128189445182
+      ],
+      "rotation_offset": [
+        -0.0978825825984398,
+        0.02377709356507778,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_out_of_distribution_023",
+      "split": "force_out_of_distribution",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        0.0020974774451383844,
+        -0.0019599334018439644
+      ],
+      "rotation_offset": [
+        -0.08986790414703096,
+        -0.016413500625744266,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_out_of_distribution_024",
+      "split": "force_out_of_distribution",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        0.0019295710144407955,
+        -0.00194809309608629
+      ],
+      "rotation_offset": [
+        0.020704869660018707,
+        0.08561825218491004,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_out_of_distribution_025",
+      "split": "force_out_of_distribution",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        0.00018439367520319805,
+        0.0032215457248943803
+      ],
+      "rotation_offset": [
+        0.08874956311049631,
+        -0.01691223400836324,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_out_of_distribution_026",
+      "split": "force_out_of_distribution",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        -0.0030871701817747747,
+        -0.0006693517197801572
+      ],
+      "rotation_offset": [
+        -0.005665590604875824,
+        -0.1028142613867271,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_out_of_distribution_027",
+      "split": "force_out_of_distribution",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        0.0019058825925201276,
+        -0.002573396036589518
+      ],
+      "rotation_offset": [
+        0.08556516621116904,
+        0.058667114143594386,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_out_of_distribution_028",
+      "split": "force_out_of_distribution",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        0.0008539866595259107,
+        0.002800283194623639
+      ],
+      "rotation_offset": [
+        -0.02254276232661605,
+        -0.09831717858806234,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_out_of_distribution_029",
+      "split": "force_out_of_distribution",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        -0.0025336001588880013,
+        0.0005796223202478588
+      ],
+      "rotation_offset": [
+        -0.07563297384682448,
+        0.09516434290655214,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_out_of_distribution_030",
+      "split": "force_out_of_distribution",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        0.0011119761852436453,
+        -0.0023220278487573803
+      ],
+      "rotation_offset": [
+        -0.03168607861424135,
+        0.09665474082122222,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_out_of_distribution_031",
+      "split": "force_out_of_distribution",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        0.0006766950234244587,
+        -0.00290799494425996
+      ],
+      "rotation_offset": [
+        0.02471738307148353,
+        0.08479722771903726,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_out_of_distribution_032",
+      "split": "force_out_of_distribution",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        -0.0026537999820610398,
+        0.0006167213179812043
+      ],
+      "rotation_offset": [
+        0.05103252682086763,
+        -0.08596563924495833,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_out_of_distribution_033",
+      "split": "force_out_of_distribution",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        -0.002650189473556727,
+        -0.00037628589380484326
+      ],
+      "rotation_offset": [
+        -0.051483137038302346,
+        0.10559332952079853,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_out_of_distribution_034",
+      "split": "force_out_of_distribution",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        0.002588892715303098,
+        0.0018110602542267397
+      ],
+      "rotation_offset": [
+        0.10577390130406301,
+        0.005236034639846347,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_out_of_distribution_035",
+      "split": "force_out_of_distribution",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        -0.00016238908105773605,
+        0.002710863905312971
+      ],
+      "rotation_offset": [
+        0.1102580651132682,
+        -0.0008094259162939301,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_out_of_distribution_036",
+      "split": "force_out_of_distribution",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        -0.0007236330477723383,
+        -0.003138004836830064
+      ],
+      "rotation_offset": [
+        -0.09382284367727903,
+        -0.04281232136483157,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_out_of_distribution_037",
+      "split": "force_out_of_distribution",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        -0.0008693670590924469,
+        -0.002735403890318745
+      ],
+      "rotation_offset": [
+        0.10045746720575505,
+        -0.06096173430142403,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_out_of_distribution_038",
+      "split": "force_out_of_distribution",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        -0.0021431111908252667,
+        -0.0013223136980432834
+      ],
+      "rotation_offset": [
+        -0.09571089560519255,
+        -0.006902834385522851,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_out_of_distribution_039",
+      "split": "force_out_of_distribution",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        0.002718414590599309,
+        9.026929902770346e-05
+      ],
+      "rotation_offset": [
+        -0.08401990008039283,
+        -0.07429506833914885,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_out_of_distribution_040",
+      "split": "force_out_of_distribution",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        -0.00011424322810215116,
+        -0.002562758757528605
+      ],
+      "rotation_offset": [
+        0.040809031278343906,
+        0.10132289792580582,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_out_of_distribution_041",
+      "split": "force_out_of_distribution",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        -0.0001120174445552612,
+        -0.0027984209273790263
+      ],
+      "rotation_offset": [
+        0.08686598345518312,
+        0.05786585545522775,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_out_of_distribution_042",
+      "split": "force_out_of_distribution",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        -0.0005899837708293462,
+        0.0025598358799888868
+      ],
+      "rotation_offset": [
+        -0.021489349809741945,
+        -0.1047511571447446,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_out_of_distribution_043",
+      "split": "force_out_of_distribution",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        0.0028141190260586543,
+        0.0015004539271842262
+      ],
+      "rotation_offset": [
+        -0.07907066501817267,
+        -0.05640846760599199,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_out_of_distribution_044",
+      "split": "force_out_of_distribution",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        0.001710007833404522,
+        0.0018926669489860374
+      ],
+      "rotation_offset": [
+        -0.07811903184741828,
+        0.09189018183416524,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_out_of_distribution_045",
+      "split": "force_out_of_distribution",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        0.003121198990507442,
+        -0.0006299645643222983
+      ],
+      "rotation_offset": [
+        -0.09441733073583933,
+        0.060851557209785294,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_out_of_distribution_046",
+      "split": "force_out_of_distribution",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        -0.0017097939323636256,
+        0.002746084874686376
+      ],
+      "rotation_offset": [
+        -0.067953860289207,
+        -0.09613807742512982,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_out_of_distribution_047",
+      "split": "force_out_of_distribution",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        -0.002525777015491444,
+        0.0012253019671180747
+      ],
+      "rotation_offset": [
+        0.05516292980032246,
+        -0.07238778221925227,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_out_of_distribution_048",
+      "split": "force_out_of_distribution",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        -0.002046278802438973,
+        0.0020089565993894787
+      ],
+      "rotation_offset": [
+        -0.08940047204806795,
+        -0.01142054125732222,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_out_of_distribution_049",
+      "split": "force_out_of_distribution",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        0.0026265579850067934,
+        0.0006235369468595018
+      ],
+      "rotation_offset": [
+        -0.021871082555019683,
+        -0.11943313609153049,
+        0.0
+      ]
+    }
+  ]
+}

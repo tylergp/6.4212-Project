@@ -1,0 +1,316 @@
+{
+  "name": "force_reference",
+  "task": "force",
+  "seed": 9100,
+  "offset_range_m": [
+    0.00075,
+    0.0025
+  ],
+  "tilt_range_deg": [
+    1.0,
+    5.0
+  ],
+  "start_gap_m": 0.001,
+  "trials": [
+    {
+      "trial_id": "force_reference_000",
+      "split": "force_reference",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        -0.0016313332867824743,
+        -0.00018217408021022676
+      ],
+      "rotation_offset": [
+        0.00911540408048024,
+        -0.06589263843196697,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_reference_001",
+      "split": "force_reference",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        -0.0007687449120216359,
+        0.0018764638689675937
+      ],
+      "rotation_offset": [
+        0.026045125459004715,
+        -0.014330891009467588,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_reference_002",
+      "split": "force_reference",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        -0.0021602958260469388,
+        0.00040319815725042043
+      ],
+      "rotation_offset": [
+        -0.05105136062206544,
+        -0.0516957420975759,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_reference_003",
+      "split": "force_reference",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        -0.0011376625843638162,
+        -0.00024041902178189634
+      ],
+      "rotation_offset": [
+        -0.023764304299239484,
+        -0.03959209648026299,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_reference_004",
+      "split": "force_reference",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        -0.00046049762361400183,
+        0.0009931078573989767
+      ],
+      "rotation_offset": [
+        -0.021844887236937432,
+        -0.055337867047017236,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_reference_005",
+      "split": "force_reference",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        0.00043477221722345406,
+        0.0018817688054979138
+      ],
+      "rotation_offset": [
+        -0.03193542780427572,
+        0.000653506563457987,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_reference_006",
+      "split": "force_reference",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        -0.0016312741344379244,
+        -0.0011465922694133155
+      ],
+      "rotation_offset": [
+        -0.05837787589059792,
+        -0.033479930524138675,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_reference_007",
+      "split": "force_reference",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        0.0007243130549667153,
+        -0.001183333823335885
+      ],
+      "rotation_offset": [
+        0.003437082736129185,
+        0.02399084512438041,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_reference_008",
+      "split": "force_reference",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        0.0005153402989837329,
+        0.0009329147387778547
+      ],
+      "rotation_offset": [
+        -0.006772815918698501,
+        0.07475919785856054,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_reference_009",
+      "split": "force_reference",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        -0.0017080303276183612,
+        0.000653052058883464
+      ],
+      "rotation_offset": [
+        0.02665186829183705,
+        -0.009598078165419712,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_reference_010",
+      "split": "force_reference",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        -0.0009241158353118929,
+        0.0003598852507552709
+      ],
+      "rotation_offset": [
+        0.04158049663290347,
+        -0.01166639925011717,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_reference_011",
+      "split": "force_reference",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        0.0007826784093682349,
+        -0.0011394174964159758
+      ],
+      "rotation_offset": [
+        -0.020783727747739695,
+        0.021167400620703134,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_reference_012",
+      "split": "force_reference",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        0.0018846985357408876,
+        0.0012828197646934227
+      ],
+      "rotation_offset": [
+        -0.026474606585271555,
+        0.006685701555852483,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_reference_013",
+      "split": "force_reference",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        0.001100749812841737,
+        -0.0012195847419003074
+      ],
+      "rotation_offset": [
+        0.0668218490829559,
+        -0.04710368470184213,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_reference_014",
+      "split": "force_reference",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        -0.0008371143113263861,
+        0.0023508136096183872
+      ],
+      "rotation_offset": [
+        -0.0340632911486434,
+        0.0011652593746989636,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_reference_015",
+      "split": "force_reference",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        0.0010621682757319345,
+        0.0011849143717111087
+      ],
+      "rotation_offset": [
+        -0.02328317896227026,
+        -0.0034815287574376736,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_reference_016",
+      "split": "force_reference",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        7.033050449804847e-05,
+        0.0009301861659027946
+      ],
+      "rotation_offset": [
+        -0.017638902104388114,
+        0.023759570401713382,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_reference_017",
+      "split": "force_reference",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        0.0014636544596120693,
+        0.0005310391682951097
+      ],
+      "rotation_offset": [
+        0.04497013204282124,
+        0.035827760394397785,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_reference_018",
+      "split": "force_reference",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        -0.0015693698615150205,
+        -0.0010705229293637166
+      ],
+      "rotation_offset": [
+        -0.05247703742809559,
+        0.023677216375660545,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_reference_019",
+      "split": "force_reference",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        0.00037356196623077243,
+        -0.0016605692318842698
+      ],
+      "rotation_offset": [
+        0.03488746086619199,
+        0.005806878933070303,
+        0.0
+      ]
+    }
+  ]
+}

@@ -29,8 +29,9 @@ def read_rows(path):
     for r in rows:
         r["success"] = r["success"] in ("True", "true", "1")
         for k in ("completion_time", "peak_force", "end_time", "final_depth",
-                  "final_lateral_error", "start_gap"):
-            r[k] = float(r[k]) if r[k] not in ("", "nan") else float("nan")
+                  "final_lateral_error", "start_gap", "peak_insertion_force"):
+            value = r.get(k, "")
+            r[k] = float(value) if value not in ("", "nan", None) else float("nan")
     return rows
 
 
@@ -82,6 +83,12 @@ def compare(rows, method, baseline):
         "mcnemar_pvalue": p_mcnemar,
         "peak_force_N": paired_tests([r["peak_force"] for r in a],
                                      [r["peak_force"] for r in b]),
+        # Excludes the bottom impact that ends a table-contact (force task) trial.
+        "peak_insertion_force_N": paired_tests(
+            [r["peak_insertion_force"] for r, s in zip(a, b)
+             if np.isfinite(r["peak_insertion_force"]) and np.isfinite(s["peak_insertion_force"])],
+            [s["peak_insertion_force"] for r, s in zip(a, b)
+             if np.isfinite(r["peak_insertion_force"]) and np.isfinite(s["peak_insertion_force"])]),
         "completion_time_s": paired_tests([x["completion_time"] for x, _ in both],
                                           [y["completion_time"] for _, y in both]),
         "final_lateral_error_mm_mean": float(np.mean(
@@ -134,7 +141,7 @@ def main():
                   f"success {c[f'{m}_success_rate']:.0%} vs "
                   f"{c[f'{args.baseline}_success_rate']:.0%}, "
                   f"McNemar p={c['mcnemar_pvalue']:.3g}")
-            for key in ("completion_time_s", "peak_force_N"):
+            for key in ("completion_time_s", "peak_force_N", "peak_insertion_force_N"):
                 t = c[key]
                 print(f"   {key}: mean diff {t['mean_diff']:+.4g} over {t['n']} pairs, "
                       f"paired t p={t['t_pvalue']:.3g}, permutation p={t['perm_pvalue']:.3g}")
@@ -143,6 +150,9 @@ def main():
             f"Completion time (s), {split}, successes", success_only=True)
         violin(subset, "peak_force", args.csv.with_name(
             f"{args.csv.stem}_{split}_peak_force.png"), f"Peak contact force (N), {split}")
+        violin(subset, "peak_insertion_force", args.csv.with_name(
+            f"{args.csv.stem}_{split}_peak_insertion_force.png"),
+            f"Peak insertion force, excl. bottom impact (N), {split}")
     out = args.csv.with_name(f"{args.csv.stem}_analysis.json")
     out.write_text(json.dumps(report, indent=2))
     print(f"\nWrote {out} and violin plots next to {args.csv.name}")

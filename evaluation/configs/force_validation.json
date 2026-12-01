@@ -1,0 +1,316 @@
+{
+  "name": "force_validation",
+  "task": "force",
+  "seed": 7000,
+  "offset_range_m": [
+    0.00075,
+    0.0025
+  ],
+  "tilt_range_deg": [
+    1.0,
+    5.0
+  ],
+  "start_gap_m": 0.001,
+  "trials": [
+    {
+      "trial_id": "force_validation_000",
+      "split": "force_validation",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        0.0007364471327128703,
+        -0.001390986946289711
+      ],
+      "rotation_offset": [
+        -0.0038215066254357315,
+        0.08166661250712008,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_validation_001",
+      "split": "force_validation",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        -0.001010461611983052,
+        0.0013289109846048497
+      ],
+      "rotation_offset": [
+        -0.018793784946099696,
+        -0.011409795665823877,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_validation_002",
+      "split": "force_validation",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        0.00020054640404785348,
+        0.0020849530836979744
+      ],
+      "rotation_offset": [
+        -0.012760302961174905,
+        -0.04296201166333739,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_validation_003",
+      "split": "force_validation",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        0.0009354505944209888,
+        -0.0014650557446334932
+      ],
+      "rotation_offset": [
+        0.015910719341919195,
+        -0.011473447261760809,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_validation_004",
+      "split": "force_validation",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        0.0006777492212676037,
+        0.0004078260804721865
+      ],
+      "rotation_offset": [
+        -0.0650491429295993,
+        0.01664575332314598,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_validation_005",
+      "split": "force_validation",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        -0.0020360761983109735,
+        -0.0003084558519225552
+      ],
+      "rotation_offset": [
+        -0.052179554812387605,
+        0.016242380449851213,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_validation_006",
+      "split": "force_validation",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        -0.0015840263086788048,
+        -0.0017324204834470007
+      ],
+      "rotation_offset": [
+        -0.010264336592304083,
+        0.06537095000033771,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_validation_007",
+      "split": "force_validation",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        -0.0006411188910160021,
+        -0.000917949645718974
+      ],
+      "rotation_offset": [
+        0.022525546234687076,
+        -0.07367298103186311,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_validation_008",
+      "split": "force_validation",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        0.0012000139055838544,
+        0.0018234941322813568
+      ],
+      "rotation_offset": [
+        -0.046084296741731395,
+        -0.0044290026129891755,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_validation_009",
+      "split": "force_validation",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        0.0024010580099099823,
+        0.0005446065420752407
+      ],
+      "rotation_offset": [
+        0.003009419831070956,
+        0.03473093383445229,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_validation_010",
+      "split": "force_validation",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        0.00012962592782080483,
+        -0.0011171001125729967
+      ],
+      "rotation_offset": [
+        0.04971930528716387,
+        0.01140410329465217,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_validation_011",
+      "split": "force_validation",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        -0.0008452858671940862,
+        6.924236723231099e-05
+      ],
+      "rotation_offset": [
+        0.04351042291120253,
+        0.05529836634827642,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_validation_012",
+      "split": "force_validation",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        -0.001097466516377382,
+        0.0003401629748233224
+      ],
+      "rotation_offset": [
+        -0.05241228110441651,
+        0.060767288501322375,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_validation_013",
+      "split": "force_validation",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        0.0014678595744464003,
+        -0.0009058690001761138
+      ],
+      "rotation_offset": [
+        -0.02870517808595713,
+        -0.08167044102513026,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_validation_014",
+      "split": "force_validation",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        -0.0014083306470251493,
+        0.0008231955173816167
+      ],
+      "rotation_offset": [
+        -0.05245290390089709,
+        -0.0323164761506353,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_validation_015",
+      "split": "force_validation",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        -0.0014545765293967128,
+        0.0011942487245584885
+      ],
+      "rotation_offset": [
+        -0.05456325364597878,
+        0.007568877121186107,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_validation_016",
+      "split": "force_validation",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        -0.0004271610298646033,
+        0.0020856539197559574
+      ],
+      "rotation_offset": [
+        -0.0013593467668212686,
+        -0.0387317334769582,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_validation_017",
+      "split": "force_validation",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        -0.0010340048366667106,
+        0.0012649817592620017
+      ],
+      "rotation_offset": [
+        -0.048417904847703364,
+        -0.06733215414988766,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_validation_018",
+      "split": "force_validation",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        -0.0005838813679837043,
+        0.0007707900877629816
+      ],
+      "rotation_offset": [
+        -0.027958840897132218,
+        -0.03779497424942586,
+        0.0
+      ]
+    },
+    {
+      "trial_id": "force_validation_019",
+      "split": "force_validation",
+      "task": "force",
+      "start_gap": 0.001,
+      "lateral_offset": [
+        -0.001156790020606311,
+        0.00013472402185509656
+      ],
+      "rotation_offset": [
+        0.06262809893562644,
+        -0.020045637519633022,
+        0.0
+      ]
+    }
+  ]
+}
