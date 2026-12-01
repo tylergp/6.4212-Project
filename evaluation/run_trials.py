@@ -25,7 +25,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from controllers.direct_insertion import (
-    ClassicalInsertionExpert, DirectInsertionEnv, run_episode,
+    ClassicalInsertionExpert, ForceFeedbackInsertionExpert, DirectInsertionEnv, run_episode,
 )
 from evaluation.trials import load_trials
 
@@ -68,6 +68,9 @@ def main():
                         metavar="NAME=CHECKPOINT",
                         help="Learned policy to evaluate; repeat for several.")
     parser.add_argument("--no-classical", action="store_true")
+    parser.add_argument("--force-controller", action="store_true",
+                        help="Include the contact-force admittance controller.")
+    parser.add_argument("--force-target", type=float, default=3.0)
     parser.add_argument("--action-horizon", type=int, default=None,
                         help="Override the checkpoint's executed steps per chunk.")
     parser.add_argument("--inference-steps", type=int, default=None,
@@ -83,6 +86,8 @@ def main():
     controllers = {}
     if not args.no_classical:
         controllers["classical"] = ClassicalInsertionExpert(env)
+    if args.force_controller:
+        controllers["force"] = ForceFeedbackInsertionExpert(env, args.force_target)
     if args.policy:
         from learning.policy_runtime import ChunkedPolicyController
         for spec in args.policy:

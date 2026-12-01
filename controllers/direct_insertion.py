@@ -512,6 +512,88 @@ class ClassicalInsertionExpert:
         return RigidTransform(env.tip_rotation, p).GetAsMatrix4()
 
 
+class ForceFeedbackInsertionExpert(ClassicalInsertionExpert):
+    """Pose-based admittance around the state-based alignment trajectory.
+
+    Contact wrench is measured on the peg about its tip in world coordinates.
+    Lateral force and torque deflect the reference in the direction of contact.
+    Axial resistance above force_target reverses the commanded axial velocity.
+    Bounded lateral/rotational spring-damper deflections decay after contact.
+    """
+
+    def __init__(self, env, force_target=3.0):
+        super().__init__(env)
+        if not np.isfinite(force_target) or not 0 < force_target < env.force_limit:
+            raise ValueError("force_target must lie between zero and the force limit")
+        self.force_target = float(force_target)
+        self.translation_stiffness = 1000.0  # N/m
+        self.translation_damping = 100.0  # N s/m
+        self.rotation_stiffness = 50.0  # N m/rad
+        self.rotation_damping = 5.0  # N m s/rad
+        self.max_translation = 0.005  # m
+        self.max_rotation = 0.005  # rad
+        self.filter_time = 0.04  # s
+        self.reset()
+
+    def reset(self):
+        self.translation_offset = np.zeros(3)
+        self.rotation_offset = np.zeros(3)
+        self.filtered_wrench = np.zeros(6)
+
+    def act(self, obs):
+        dt = self.env.control_dt
+        axis = self.env.insertion_axis
+        # Remove the previous deflection before advancing the nominal path.
+        nominal_obs = dict(obs)
+        nominal_obs["command_pose"] = np.array(obs["command_pose"], copy=True)
+        nominal_obs["command_pose"][:3, 3] -= self.translation_offset
+        command = super().act(nominal_obs)
+
+        alpha = dt / (self.filter_time + dt)
+        self.filtered_wrench += alpha * (
+            np.asarray(obs["contact_wrench"]) - self.filtered_wrench
+        )
+        torque, force = self.filtered_wrench[:3], self.filtered_wrench[3:]
+        resistance = -float(axis @ force)
+        lateral_force = force - axis * float(axis @ force)
+        compliant_force = lateral_force
+        # Axial force-to-velocity admittance avoids accumulating a position
+        # reference against a blocked rim. Raw resistance also catches impacts.
+        resistance = max(resistance, float(obs["axial_force"]))
+        previous_depth = self.env.depth_of(nominal_obs["command_pose"][:3, 3])
+        requested_speed = (self.env.depth_of(command[:3, 3]) - previous_depth) / dt
+        approach_speed = requested_speed
+        if -0.001 < obs["depth"] < 0.001:
+            approach_speed = min(approach_speed, 0.001)
+        axial_speed = np.clip(
+            approach_speed * (1.0 - max(0.0, resistance) / self.force_target),
+            -0.001, self.env.max_speed,
+        )
+        reference_depth = min(previous_depth, float(obs["depth"]) + 0.0001)
+        target_depth = min(self.env.goal_depth, reference_depth + axial_speed * dt)
+        command[:3, 3] += axis * (target_depth - self.env.depth_of(command[:3, 3]))
+        # Backward Euler discretization of B * offset_dot + K * offset = wrench.
+        self.translation_offset = (
+            self.translation_damping * self.translation_offset + dt * compliant_force
+        ) / (self.translation_damping + dt * self.translation_stiffness)
+        self.rotation_offset = (
+            self.rotation_damping * self.rotation_offset + dt * torque
+        ) / (self.rotation_damping + dt * self.rotation_stiffness)
+        translation_norm = np.linalg.norm(self.translation_offset)
+        if translation_norm > self.max_translation:
+            self.translation_offset *= self.max_translation / translation_norm
+        angle = np.linalg.norm(self.rotation_offset)
+        if angle > self.max_rotation:
+            self.rotation_offset *= self.max_rotation / angle
+            angle = self.max_rotation
+        command[:3, 3] += self.translation_offset
+        if angle > 1e-12:
+            command[:3, :3] = RotationMatrix(
+                AngleAxis(angle, self.rotation_offset / angle)
+            ).matrix() @ command[:3, :3]
+        return command
+
+
 RECORD_KEYS = (
     "observations", "actions", "next_observations", "timestamps", "dones",
     "joint_positions", "next_joint_positions", "depth", "next_depth",
@@ -650,6 +732,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--headless", action="store_true")
+    parser.add_argument("--controller", choices=("position", "force"),
+                        default="position")
+    parser.add_argument("--force-target", type=float, default=3.0,
+                        help="Axial resistance threshold for compliance, in N.")
     parser.add_argument("--save-data", action="store_true",
                         help="Save episode datasets. Default is preview only.")
     parser.add_argument("--episodes", type=int, default=1)
@@ -666,7 +752,8 @@ def main():
         parser.error("--episodes must be positive")
     meshcat = None if args.headless else StartMeshcat()
     env = DirectInsertionEnv(meshcat)
-    expert = ClassicalInsertionExpert(env)
+    expert = (ForceFeedbackInsertionExpert(env, args.force_target)
+              if args.controller == "force" else ClassicalInsertionExpert(env))
     output = None
     if args.save_data:
         output = args.output / (
@@ -692,7 +779,9 @@ def main():
                 "lateral_offset": list(reset["lateral_offset"]),
                 "start_gap_range": list(args.start_gap_range),
                 "lateral_offset_max": args.lateral_offset_max,
-                "controller": "ClassicalInsertionExpert",
+                "controller": type(expert).__name__,
+                "force_target": (expert.force_target
+                                 if args.controller == "force" else None),
             })
         print(f"{name}: {summary['reason']}, "
               f"depth={summary['final_depth'] * 1000:.3f} mm, "

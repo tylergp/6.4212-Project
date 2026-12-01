@@ -1,4 +1,3 @@
-import math
 from pathlib import Path
 
 from manipulation.utils import ConfigureParser
@@ -8,6 +7,7 @@ from pydrake.all import (
     MeshcatVisualizer,
     Parser,
     RigidTransform,
+    RotationMatrix,
     StartMeshcat,
 )
 from pydrake.multibody.parsing import (
@@ -42,46 +42,16 @@ directives:
 """
 
 def add_socket(plant, parser):
-    """Weld a 20 mm tall socket with an 11 mm bore onto the table."""
-    inner_radius = 0.0055
-    outer_radius = 0.020
-    height = 0.020
-    segment_count = 32
-
-    thickness = outer_radius - inner_radius
-    center_radius = inner_radius + thickness / 2
-    width = 2 * outer_radius * math.tan(math.pi / segment_count)
-
-    elements = []
-    for i in range(segment_count):
-        yaw = 2 * math.pi * i / segment_count
-        x = center_radius * math.cos(yaw)
-        y = center_radius * math.sin(yaw)
-
-        box = f"""
-          <pose>{x} {y} 0 0 0 {yaw}</pose>
-          <geometry>
-            <box><size>{thickness} {width} {height}</size></box>
-          </geometry>
-        """
-        elements.append(f'<visual name="wall_{i}">{box}</visual>')
-        elements.append(f'<collision name="wall_{i}">{box}</collision>')
-
-    sdf = f"""
-    <sdf version="1.7">
-      <model name="socket">
-        <link name="body">
-          {"".join(elements)}
-        </link>
-      </model>
-    </sdf>
-    """
-    socket = parser.AddModelsFromString(sdf, "sdf")[0]
+    """Weld the 96-sided socket with an 11 mm bore and 3 mm chamfer."""
+    socket_path = Path(__file__).resolve().parents[1] / "assets" / "socket.sdf"
+    socket = parser.AddModels(str(socket_path))[0]
     plant.WeldFrames(
         plant.world_frame(),
-        plant.GetFrameByName("body", socket),
-        RigidTransform([0.55, 0.0, height / 2]),
+        plant.GetFrameByName("socket_body", socket),
+        RigidTransform(RotationMatrix.MakeXRotation(3.141592653589793),
+                       [0.55, 0.0, 0.020]),
     )
+
 
 def build_assembly(meshcat=None):
     """Build the Drake diagram and return it alongside the plant."""
