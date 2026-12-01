@@ -6,8 +6,11 @@ exactly the same numbers at training and at run time.
 
 A record is a dict of numpy arrays with a common leading time axis (T, ...),
 using the key names of the recorded .npz files / env.observe():
-    tip_pose (T,4,4), socket_pose (T,4,4), tip_velocity (T,6),
-    contact_wrench (T,6), joint_positions (T,7), joint_velocities (T,7).
+    tip_pose (T,4,4), socket_pose (T,4,4), socket_estimate_pose (T,4,4),
+    previous_command_pose (T,4,4), tip_velocity (T,6), contact_wrench (T,6),
+    joint_positions (T,7), joint_velocities (T,7).
+previous_command_pose is the command in force when the observation is taken
+(env.observe()["command_pose"]); it is not the action label.
 """
 
 import numpy as np
@@ -20,9 +23,23 @@ def _tip_pose_in_socket(r):
     return pose_to_vec9(relative(r["socket_pose"], r["tip_pose"]))
 
 
+def _tip_pose_in_estimate(r):
+    # S^_X_T: tip pose relative to the estimated socket entrance the controller is given.
+    return pose_to_vec9(relative(r["socket_estimate_pose"], r["tip_pose"]))
+
+
+def _command_in_tip(r):
+    # T_X_C: the command in force relative to the measured tip. For an
+    # admittance controller this offset is its stored reference (how hard it
+    # is pushing), state the expert acts on.
+    return pose_to_vec9(relative(r["tip_pose"], r["previous_command_pose"]))
+
+
 FEATURES = {
     # name: (dimension, function of record)
     "tip_pose_in_socket": (9, _tip_pose_in_socket),
+    "tip_pose_in_estimate": (9, _tip_pose_in_estimate),
+    "command_in_tip": (9, _command_in_tip),
     "tip_pose_world": (9, lambda r: pose_to_vec9(r["tip_pose"])),
     "socket_pose_world": (9, lambda r: pose_to_vec9(r["socket_pose"])),
     "tip_velocity": (6, lambda r: np.asarray(r["tip_velocity"], dtype=float)),
@@ -40,6 +57,8 @@ FEATURES = {
 _POSE_FLOOR = [1e-3] * 3 + [1e-2] * 6          # m, rotation-matrix entries
 FEATURE_MIN_SCALE = {
     "tip_pose_in_socket": _POSE_FLOOR,
+    "tip_pose_in_estimate": _POSE_FLOOR,
+    "command_in_tip": [1e-4] * 3 + [1e-3] * 6,  # sub-millimeter command offsets
     "tip_pose_world": _POSE_FLOOR,
     "socket_pose_world": _POSE_FLOOR,
     "tip_velocity": [1e-2] * 3 + [1e-3] * 3,    # rad/s, m/s
@@ -51,6 +70,14 @@ FEATURE_MIN_SCALE = {
 # State-based default: privileged socket-relative tip pose, tip twist, and
 # contact wrench (the simulated force/torque signal).
 DEFAULT_OBS_KEYS = ("tip_pose_in_socket", "tip_velocity", "contact_wrench")
+
+# Default observation per task (train_policy.py picks by the dataset's task).
+# Force task: the biased socket estimate the classical controller also gets
+# (never the true socket pose), the command offset, tip twist and wrench.
+TASK_OBS_KEYS = {
+    "base": DEFAULT_OBS_KEYS,
+    "force": ("tip_pose_in_estimate", "command_in_tip", "tip_velocity", "contact_wrench"),
+}
 
 
 def feature_dim(keys):
@@ -86,7 +113,14 @@ def compute_features(record, keys=DEFAULT_OBS_KEYS):
 
 
 def single_step_record(obs):
-    """Wrap one env.observe() dict as a T=1 record."""
+    """Wrap one env.observe() dict as a T=1 record (same keys as the dataset)."""
     keys = ("tip_pose", "socket_pose", "tip_velocity", "contact_wrench",
             "joint_positions", "joint_velocities")
-    return {k: np.asarray(obs[k], dtype=float)[None] for k in keys if k in obs}
+    record = {k: np.asarray(obs[k], dtype=float)[None] for k in keys if k in obs}
+    estimate = obs.get("socket_estimate_pose", obs.get("socket_pose"))
+    if estimate is not None:
+        record["socket_estimate_pose"] = np.asarray(estimate, dtype=float)[None]
+    if "command_pose" in obs:
+        # At observation time, command_pose is the command currently in force.
+        record["previous_command_pose"] = np.asarray(obs["command_pose"], dtype=float)[None]
+    return record

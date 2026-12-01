@@ -97,7 +97,13 @@ class Normalizer:
 
 
 def load_dataset(path):
-    """Load dataset.npz (a file or the directory containing it) as a dict."""
+    """Load dataset.npz (a file or the directory containing it) as a dict.
+
+    Per-episode poses (socket_pose_episode, socket_estimate_pose_episode) are
+    expanded to per-step arrays. Older datasets without a socket estimate or
+    previous command get socket_estimate_pose = socket_pose and
+    previous_command_pose derived from command_pose.
+    """
     path = Path(path)
     if path.is_dir():
         path = path / "dataset.npz"
@@ -105,7 +111,26 @@ def load_dataset(path):
         arrays = {key: np.asarray(data[key]) for key in data.files}
     manifest_path = path.parent / "manifest.json"
     manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
+    lengths = np.diff(np.concatenate([[0], arrays["episode_ends"]]))
+    for key in ("socket_pose", "socket_estimate_pose"):
+        episode_key = f"{key}_episode"
+        if episode_key in arrays:
+            arrays[key] = np.repeat(arrays.pop(episode_key), lengths, axis=0)
+    if "socket_estimate_pose" not in arrays:
+        arrays["socket_estimate_pose"] = arrays["socket_pose"]
+    if "previous_command_pose" not in arrays:
+        arrays["previous_command_pose"] = derive_previous_commands(
+            arrays["command_pose"], arrays["tip_pose"], arrays["episode_ends"])
     return arrays, manifest
+
+
+def derive_previous_commands(command_pose, tip_pose, episode_ends):
+    """Command in force at each step: the prior step's command (first: start pose)."""
+    previous = np.empty_like(command_pose)
+    previous[1:] = command_pose[:-1]
+    starts = np.concatenate([[0], episode_ends[:-1]]).astype(int)
+    previous[starts] = tip_pose[starts]
+    return previous
 
 
 def episode_slices(episode_ends):
@@ -139,6 +164,7 @@ def make_windows(arrays, obs_keys=DEFAULT_OBS_KEYS, obs_horizon=2,
         raise ValueError("split must be train, val or all")
     val_mask = arrays.get("val_episode_mask")
     per_step = [k for k in ("tip_pose", "command_pose", "socket_pose",
+                            "socket_estimate_pose", "previous_command_pose",
                             "tip_velocity", "contact_wrench", "joint_positions",
                             "joint_velocities") if k in arrays]
     all_obs, all_actions = [], []

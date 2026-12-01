@@ -8,6 +8,7 @@ learned policies in Drake. The observation, action and timing conventions are in
 | --- | --- | --- |
 | `pose_utils.py` | rigid transforms, 9-number pose encoding, Gram-Schmidt, interpolation | numpy |
 | `features.py` | observation features shared by training and deployment | numpy |
+| `collect_demos.py` | parallel expert demonstrations for the `force` or `base` task | Drake |
 | `build_dataset.py` | episodes → `data/datasets/<name>/dataset.npz` + `manifest.json` | numpy |
 | `dataset.py` | downsampling, action-chunk windows, normalization | numpy |
 | `models.py` | MLP (MSE), flow matching, and diffusion (DDPM/DDIM) policies; 1D temporal U-Net | torch (+ diffusers for diffusion) |
@@ -15,34 +16,48 @@ learned policies in Drake. The observation, action and timing conventions are in
 | `policy_runtime.py` | receding-horizon controller for the Drake env | numpy, + torch to load checkpoints |
 | `cluster/` | ORCD Engaging setup, SLURM job, rsync helpers | |
 
-## Pipeline (base case), from the repository root
+## Tasks
+
+| Task | Expert | Recording | Policy (default) | Success |
+| --- | --- | --- | --- | --- |
+| `force` | Cameron's `ContactInsertionController` (anisotropic damping), told a **biased** socket estimate | 200 Hz | 20 Hz (`--stride 10`), 150 epochs; obs `tip_pose_in_estimate`, `command_in_tip`, `tip_velocity`, `contact_wrench` | first table contact (30 s, 30 N abort) |
+| `base` | `ClassicalInsertionExpert`, centered | 50 Hz | 10 Hz (`--stride 5`), 300 epochs; obs `tip_pose_in_socket`, `tip_velocity`, `contact_wrench` | settled at depth |
+
+The force task is defined once in `controllers/force_task.py` (settings in
+`controllers/force_task_spec.py`), matching the published comparison in
+`results/controller_comparison/`. The learned policy sees only the biased
+estimate, as the classical controller does. `train_policy.py` reads the task
+from the dataset's `manifest.json` and picks these defaults.
+
+## Pipeline, from the repository root
 
 ```bash
 uv sync --group train --group eval --group dev     # once, on your laptop
 
-# 1. Demonstrations: 50 Hz, centered, start gap uniform in [5, 20] mm.
-python controllers/direct_insertion.py --save-data --headless --episodes 200 --seed 0
+# 1. Demonstrations (all episodes saved; ~6 s of wall time per force episode per worker).
+python learning/collect_demos.py --task force --episodes 220 --workers 4 --seed 20000
 
 # 2. Consolidate successful episodes, 10% held out by episode for validation.
-python learning/build_dataset.py data/direct_insertion/run_<...> --output data/datasets/base_v1
+python learning/build_dataset.py data/force_demos/run_<...> --output data/datasets/force_v1
 
-# 3. Train: locally, or on Engaging (cluster/README.md).
-python learning/train_policy.py --dataset_path data/datasets/base_v1 \
-    --policy_type mlp --epochs 200 --save_dir results/checkpoints/mlp_v1
-python learning/train_policy.py --dataset_path data/datasets/base_v1 \
-    --policy_type flow_matching --epochs 300 --save_dir results/checkpoints/flow_v1
+# 3. Train: on Engaging (cluster/README.md), or locally:
+python learning/train_policy.py --dataset_path data/datasets/force_v1 \
+    --policy_type flow_matching --save_dir results/checkpoints/force_flow_v1
 
 # 4. Pick each run's checkpoint by rollouts on the validation starts.
-python evaluation/select_checkpoint.py results/checkpoints/flow_v1
+python evaluation/select_checkpoint.py results/checkpoints/force_flow_v1 --workers 4
 
-# 5. Evaluate against the classical expert (evaluation/README.md).
-python evaluation/run_trials.py --trials evaluation/configs/base_in_distribution.json \
-    --policy flow=results/checkpoints/flow_v1/policy_selected.pt --output results/eval/base_v1.csv
-python evaluation/analyze.py results/eval/base_v1.csv
+# 5. Evaluate against the classical controller (evaluation/README.md).
+python evaluation/run_trials.py --task force --workers 4 \
+    --trials evaluation/configs/force_in_distribution.json \
+    --policy flow=results/checkpoints/force_flow_v1/policy_selected.pt \
+    --output results/eval/force_v1.csv
+python evaluation/analyze.py results/eval/force_v1.csv
 ```
 
-Important training options: `--stride` (5 means the 50 Hz recording is used at
-10 Hz), `--obs_horizon`, `--pred_horizon` (must be divisible by 4 for the
+For the base task, use `--task base` in steps 1 and 5 and the `base_*` trial sets.
+
+Important training options: `--stride` (policy rate = recording rate / stride), `--obs_horizon`, `--pred_horizon` (must be divisible by 4 for the
 U-Net), `--action_horizon` (executed steps per chunk, can be overridden at
 evaluation), `--obs_keys`, and `--policy_type {mlp, flow_matching, diffusion}`.
 Normalization statistics are computed from the training episodes and saved
@@ -59,9 +74,10 @@ Checkpoints:
   `action_horizon` sampled targets on validation windows. It is comparable
   across policy types; the raw losses are not.
 - `policy_best.pt` has the lowest validation chunk error, and
-  `candidates/epoch_*.pt` holds the `--keep_top_k` (default 5) lowest.
+  `candidates/epoch_*.pt` holds the `--keep_top_k` lowest (default 5; the
+  Engaging job uses 3 to limit download size).
 - `evaluation/select_checkpoint.py <run dir>` rolls each candidate out in Drake
-  on `evaluation/configs/base_validation.json` and copies the winner to
+  on `evaluation/configs/<task>_validation.json` and copies the winner to
   `policy_selected.pt`, as Diffusion Policy selects checkpoints by simulated
   task score. Use `policy_selected.pt` for the final comparison.
 
@@ -74,6 +90,7 @@ reproduces the recorded commands. None of these tests need Drake or PyTorch.
 
 ## Not yet covered
 
-Image observations (the vision extension), DAgger, and angular start offsets.
-`DirectInsertionEnv.reset` accepts lateral offsets
-(`--lateral-offset-max` when collecting), but the base case keeps them at zero.
+Image observations (the vision extension), DAgger, and the alignment phase.
+The plan for alignment is a second, chained policy trained with the same tools
+on Daniel's `controllers/alignment.py` episodes (which already save
+`command_pose` and an estimated `socket_pose`).

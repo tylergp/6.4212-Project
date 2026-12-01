@@ -4,10 +4,15 @@ Runs anywhere PyTorch is installed (laptop CPU/MPS, or a GPU node on ORCD
 Engaging; see learning/cluster/). It does not import Drake.
 
 Example, from the repository root:
-    python learning/train_policy.py --dataset_path data/datasets/base_v1 \
-        --policy_type flow_matching --stride 5 --obs_horizon 2 \
-        --pred_horizon 16 --action_horizon 8 --epochs 300 \
-        --save_dir results/checkpoints/flow_v1
+    python learning/train_policy.py --dataset_path data/datasets/force_v1 \
+        --policy_type flow_matching --save_dir results/checkpoints/force_flow_v1
+
+--obs_keys, --stride and --epochs default by the dataset's task (manifest.json):
+    base   50 Hz recording, stride 5 (10 Hz policy), 300 epochs,
+           obs tip_pose_in_socket + tip_velocity + contact_wrench
+    force  200 Hz recording, stride 10 (20 Hz policy), 150 epochs (~55k
+           gradient steps for ~200 episodes), obs tip_pose_in_estimate +
+           command_in_tip + tip_velocity + contact_wrench (biased estimate only)
 
 Writes to --save_dir:
     policy_best.pt        EMA weights with the lowest validation chunk error
@@ -38,8 +43,13 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from learning.dataset import ACTION_DIM, Normalizer, load_dataset, make_windows
 from learning.features import (
-    DEFAULT_OBS_KEYS, FEATURES, feature_dim, feature_min_scale, feature_names,
+    FEATURES, TASK_OBS_KEYS, feature_dim, feature_min_scale, feature_names,
 )
+
+TASK_DEFAULTS = {
+    "base": {"stride": 5, "epochs": 300},
+    "force": {"stride": 10, "epochs": 150},
+}
 from learning.models import POLICY_TYPES, BCPolicy
 
 
@@ -49,16 +59,18 @@ def parse_args(argv=None):
     p.add_argument("--dataset_path", type=Path, required=True)
     p.add_argument("--save_dir", type=Path, required=True)
     p.add_argument("--policy_type", choices=POLICY_TYPES, default="flow_matching")
-    p.add_argument("--obs_keys", nargs="+", default=list(DEFAULT_OBS_KEYS),
-                   choices=sorted(FEATURES))
-    p.add_argument("--stride", type=int, default=5,
-                   help="Downsampling of the 50 Hz recording (5 -> 10 Hz policy).")
+    p.add_argument("--obs_keys", nargs="+", default=None, choices=sorted(FEATURES),
+                   help="Observation features (default: by the dataset's task).")
+    p.add_argument("--stride", type=int, default=None,
+                   help="Downsampling of the recording (default: base 5 -> 10 Hz "
+                        "from 50 Hz; force 10 -> 20 Hz from 200 Hz).")
     p.add_argument("--obs_horizon", type=int, default=2)
     p.add_argument("--pred_horizon", type=int, default=16)
     p.add_argument("--action_horizon", type=int, default=8,
                    help="Steps executed before replanning (stored for deployment).")
     p.add_argument("--batch_size", type=int, default=256)
-    p.add_argument("--epochs", type=int, default=300)
+    p.add_argument("--epochs", type=int, default=None,
+                   help="Default: base 300, force 150.")
     p.add_argument("--lr", type=float, default=1e-4)
     p.add_argument("--weight_decay", type=float, default=1e-6)
     p.add_argument("--warmup_steps", type=int, default=500)
@@ -155,6 +167,14 @@ def main(argv=None):
     args.save_dir.mkdir(parents=True, exist_ok=True)
 
     arrays, manifest = load_dataset(args.dataset_path)
+    task = manifest.get("task", "base")
+    defaults = TASK_DEFAULTS.get(task, TASK_DEFAULTS["base"])
+    if args.obs_keys is None:
+        args.obs_keys = list(TASK_OBS_KEYS.get(task, TASK_OBS_KEYS["base"]))
+    if args.stride is None:
+        args.stride = defaults["stride"]
+    if args.epochs is None:
+        args.epochs = defaults["epochs"]
     window_kwargs = dict(obs_keys=tuple(args.obs_keys), obs_horizon=args.obs_horizon,
                          pred_horizon=args.pred_horizon, stride=args.stride)
     obs_tr, act_tr = make_windows(arrays, split="train", **window_kwargs)
@@ -178,13 +198,16 @@ def main(argv=None):
         "obs_dim": feature_dim(args.obs_keys),
         "action_dim": ACTION_DIM,
         "action_representation": "G_t X_cmd,t+j as [p(3), R[:,0](3), R[:,1](3)]",
+        "task": task,
+        "task_config": manifest.get("task_config"),
         "control_dt": control_dt,
         "policy_dt": control_dt * args.stride,
         "num_train_windows": int(len(obs_tr)),
         "num_val_windows": int(len(obs_va)),
         "dataset_manifest": {k: manifest.get(k) for k in
                              ("num_episodes", "num_steps", "num_val_episodes",
-                              "split_seed", "schema_version")},
+                              "split_seed", "schema_version", "seeds",
+                              "controller", "contact_method")},
     }
     (args.save_dir / "config.json").write_text(json.dumps(config, indent=2))
     (args.save_dir / "dataset_stats.json").write_text(
@@ -214,6 +237,8 @@ def main(argv=None):
 
     scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, lr_lambda)
     num_params = sum(p.numel() for p in policy.parameters())
+    print(f"task={task} obs={','.join(args.obs_keys)} stride={args.stride} "
+          f"epochs={args.epochs}", flush=True)
     print(f"device={device} policy={args.policy_type} params={num_params / 1e6:.2f}M "
           f"train_windows={len(obs_tr)} val_windows={len(obs_va)} "
           f"policy_dt={config['policy_dt']:.3f}s")

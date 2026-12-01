@@ -1,19 +1,20 @@
 """Consolidate recorded episodes into one training dataset.
 
-Reads schema-version-2 episode files written by
-`controllers/direct_insertion.py --save-data`, keeps successful episodes,
+Reads schema-version-2 episode files written by learning/collect_demos.py (or
+controllers/direct_insertion.py --save-data), keeps successful episodes,
 splits train/validation by episode, and writes
 
-    <output>/dataset.npz     all steps at the recorded rate (50 Hz), concatenated
-    <output>/manifest.json   sources, counts, split, and collection metadata
+    <output>/dataset.npz     all steps at the recorded rate, concatenated
+    <output>/manifest.json   task, sources, counts, split, collection settings
 
 Nothing is downsampled or normalized here: the training script chooses the
 stride, observation features and horizons, and computes normalization
 statistics from the training episodes, so one dataset serves many runs.
+Per-step arrays are stored as float32; constant per-episode poses (true and
+estimated socket entrance) are stored once per episode.
 
 Example, from the repository root:
-    python learning/build_dataset.py data/direct_insertion/run_* \
-        --output data/datasets/base_v1
+    python learning/build_dataset.py data/force_demos/run_* --output data/datasets/force_v1
 """
 
 import argparse
@@ -26,6 +27,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from learning.dataset import derive_previous_commands
 
 # Per-step arrays copied from each episode (all have leading dimension T).
 STEP_KEYS = (
@@ -33,6 +35,8 @@ STEP_KEYS = (
     "joint_positions", "joint_velocities", "depth", "lateral_error",
     "axial_force",
 )
+OPTIONAL_STEP_KEYS = ("previous_command_pose", "expert_mode", "expert_phase")
+FLOAT64_KEYS = ("timestamps",)
 
 
 def find_episode_files(paths):
@@ -54,11 +58,21 @@ def load_episode(path):
         metadata = json.loads(str(data["metadata_json"]))
         if metadata.get("schema_version", 1) < 2:
             raise ValueError(f"{path} uses schema version 1; recollect with the "
-                             "current controllers/direct_insertion.py")
+                             "current collectors")
         episode = {key: np.asarray(data[key]) for key in STEP_KEYS}
-        T = len(episode["timestamps"])
-        episode["socket_pose"] = np.broadcast_to(data["socket_pose"], (T, 4, 4)).copy()
+        for key in OPTIONAL_STEP_KEYS:
+            if key in data.files:
+                episode[key] = np.asarray(data[key])
+        if "previous_command_pose" not in episode:
+            episode["previous_command_pose"] = derive_previous_commands(
+                episode["command_pose"], episode["tip_pose"],
+                np.array([len(episode["timestamps"])]))
+        episode["socket_pose_episode"] = np.asarray(data["socket_pose"])
+        episode["socket_estimate_pose_episode"] = np.asarray(
+            data["socket_estimate_pose"] if "socket_estimate_pose" in data.files
+            else data["socket_pose"])
         success = bool(data["success"])
+    metadata.setdefault("task", "base")
     return episode, success, metadata
 
 
@@ -90,9 +104,20 @@ def build(paths, output, val_fraction=0.1, split_seed=0, include_failures=False)
     control_dts = {round(m["control_dt"], 9) for m in metadatas}
     if len(control_dts) != 1:
         raise ValueError(f"episodes mix control_dt values {sorted(control_dts)}")
+    tasks = {m["task"] for m in metadatas}
+    if len(tasks) != 1:
+        raise ValueError(f"episodes mix tasks {sorted(tasks)}")
 
-    arrays = {key: np.concatenate([e[key] for e in episodes])
-              for key in STEP_KEYS + ("socket_pose",)}
+    step_keys = list(STEP_KEYS) + [k for k in OPTIONAL_STEP_KEYS
+                                   if all(k in e for e in episodes)]
+    arrays = {}
+    for key in step_keys:
+        value = np.concatenate([e[key] for e in episodes])
+        if value.dtype.kind == "f" and key not in FLOAT64_KEYS:
+            value = value.astype(np.float32)
+        arrays[key] = value
+    for key in ("socket_pose_episode", "socket_estimate_pose_episode"):
+        arrays[key] = np.stack([e[key] for e in episodes]).astype(np.float32)
     lengths = np.array([len(e["timestamps"]) for e in episodes])
     arrays["episode_ends"] = np.cumsum(lengths)
     arrays["val_episode_mask"] = split_episodes(len(episodes), val_fraction, split_seed)
@@ -104,7 +129,12 @@ def build(paths, output, val_fraction=0.1, split_seed=0, include_failures=False)
     def sha(path):
         return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
+    example = dict(metadatas[0])
     manifest = {
+        "task": metadatas[0]["task"],
+        "task_config": example.get("task_config"),
+        "controller": example.get("controller"),
+        "contact_method": example.get("contact_method"),
         "num_episodes": len(episodes),
         "num_steps": int(lengths.sum()),
         "episode_lengths": lengths.tolist(),
@@ -114,13 +144,15 @@ def build(paths, output, val_fraction=0.1, split_seed=0, include_failures=False)
         "include_failures": include_failures,
         "control_dt": metadatas[0]["control_dt"],
         "schema_version": metadatas[0]["schema_version"],
+        "seeds": sorted({m.get("seed") for m in metadatas if m.get("seed") is not None}),
         "sources": [{"path": s, "sha256": sha(s),
                      "start_gap": m.get("start_gap"),
                      "lateral_offset": m.get("lateral_offset"),
+                     "rotation_offset": m.get("rotation_offset"),
                      "success": m.get("summary", {}).get("success")}
                     for s, m in zip(sources, metadatas)],
         "skipped_unsuccessful": skipped,
-        "collection_metadata_example": metadatas[0],
+        "collection_metadata_example": example,
     }
     (output / "manifest.json").write_text(json.dumps(manifest, indent=2))
     return manifest
@@ -139,8 +171,10 @@ def main():
     args = parser.parse_args()
     manifest = build(args.inputs, args.output, args.val_fraction,
                      args.split_seed, args.include_failures)
-    print(f"Wrote {args.output}/dataset.npz: {manifest['num_episodes']} episodes "
-          f"({manifest['num_val_episodes']} validation), {manifest['num_steps']} steps; "
+    size_mb = (args.output / "dataset.npz").stat().st_size / 1e6
+    print(f"Wrote {args.output}/dataset.npz ({size_mb:.0f} MB): task {manifest['task']}, "
+          f"{manifest['num_episodes']} episodes ({manifest['num_val_episodes']} validation), "
+          f"{manifest['num_steps']} steps at {1 / manifest['control_dt']:.0f} Hz; "
           f"skipped {len(manifest['skipped_unsuccessful'])} unsuccessful.")
 
 
