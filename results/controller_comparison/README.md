@@ -19,7 +19,15 @@ Mean solve time includes **successful trials only**. Recovery trials counts atte
 
 [All trial metrics (CSV)](all_trials.csv) · [Summary data](summary.json)
 
-**Interpretation:** No stall-recovery routine activated in these runs. The comparison therefore measures the base compliance behavior, with recovery features remaining inactive. Anisotropic damping alone matched the reference on all 20 starts.
+## What these results show
+
+The comparison tests which control features help insertion under the same starting errors and simulation conditions.
+
+- **Anisotropic damping alone achieved 20/20**, matching the more complicated reference controller. It is the simplest successful classical baseline in this batch.
+- **Uniform-damping variants achieved 14/20.** Unload and dither produced the same outcomes because their recovery routines never activated.
+- **The tested remote-center configuration achieved 10/20.** Adding anisotropic damping and unloading improved the result to 15/20; unloading remained inactive.
+
+These trials compare base compliance settings. They provide no demonstrated benefit for the additional recovery features, since none was triggered. Testing recovery effectiveness requires cases that produce sustained stalls. The conclusions apply to these fixed controller configurations and 20 starts.
 
 ## Controller variants
 
