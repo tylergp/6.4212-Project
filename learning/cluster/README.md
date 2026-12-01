@@ -29,34 +29,37 @@ From your laptop, at the repository root:
 
 ```bash
 # 1. Build the dataset locally (see learning/README.md), then copy it up.
-bash learning/cluster/sync.sh push-data data/datasets/base_v1
+bash learning/cluster/sync.sh push-data data/datasets/force_v1
 ```
 
 On Engaging, in the checkout (`git pull` first if the code changed):
 
 ```bash
-sbatch learning/cluster/train_bc.slurm                                    # flow matching
-sbatch --export=ALL,POLICY_TYPE=mlp,RUN_NAME=mlp_v1 learning/cluster/train_bc.slurm
-sbatch --export=ALL,POLICY_TYPE=diffusion,RUN_NAME=dp_v1 learning/cluster/train_bc.slurm
-squeue -u $USER          # monitor; logs are in logs/train_<jobid>.out
+sbatch --export=ALL,DATASET_NAME=force_v1,POLICY_TYPE=flow_matching,RUN_NAME=force_flow_v1 learning/cluster/train_bc.slurm
+sbatch --export=ALL,DATASET_NAME=force_v1,POLICY_TYPE=mlp,RUN_NAME=force_mlp_v1 learning/cluster/train_bc.slurm
+sbatch --export=ALL,DATASET_NAME=force_v1,POLICY_TYPE=diffusion,RUN_NAME=force_dp_v1 learning/cluster/train_bc.slurm
+squeue -u $USER          # monitor; logs go to the #SBATCH -o path
 ```
 
-The script reads these environment variables: `DATASET`, `POLICY_TYPE`, `RUN_NAME`, `STRIDE`,
-`OBS_HORIZON`, `PRED_HORIZON`, `ACTION_HORIZON`, `BATCH_SIZE`, `EPOCHS`, `SEED`, and
-`EXTRA_ARGS` (passed straight to `train_policy.py`, e.g.
-`EXTRA_ARGS="--down_dims 128 256 512"`).
+The policy rate, epochs and observation features default by the dataset's task
+(force: 20 Hz, 150 epochs). The script also reads `DATASET` (full path),
+`STRIDE`, `EPOCHS`, `OBS_HORIZON`, `PRED_HORIZON`, `ACTION_HORIZON`,
+`BATCH_SIZE`, `KEEP_TOP_K` (default 3), `SEED`, and `EXTRA_ARGS` (passed
+straight to `train_policy.py`, e.g. `EXTRA_ARGS="--down_dims 128 256 512"`).
 
 Back on your laptop:
 
 ```bash
-bash learning/cluster/sync.sh pull-run mlp_v1     # -> results/checkpoints/mlp_v1/
+bash learning/cluster/sync.sh list-runs
+bash learning/cluster/sync.sh pull-run force_flow_v1   # -> results/checkpoints/force_flow_v1/
 ```
 
-Each run directory includes `candidates/`, up to 5 extra checkpoints (about
-250 MB each with the default U-Net). Then choose a checkpoint with
-`evaluation/select_checkpoint.py` and evaluate in Drake with
-`evaluation/run_trials.py` (see `evaluation/README.md`). Selection runs on your
-laptop because it needs Drake.
+Each run directory includes `candidates/` with up to `KEEP_TOP_K` extra
+checkpoints (about 260 MB each with the default U-Net). Then choose a
+checkpoint with `evaluation/select_checkpoint.py` and evaluate in Drake with
+`evaluation/run_trials.py` (see `evaluation/README.md`). Both run on your
+laptop: Engaging's glibc (2.28) is older than Drake's Linux wheels require
+(2.34).
 
 The state-based policy is small: a few hundred epochs on about 200 demonstrations
 also train on a laptop CPU or Apple GPU (`--device mps`). Engaging is mainly useful for
