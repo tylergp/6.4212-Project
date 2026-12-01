@@ -83,6 +83,9 @@ def main():
     args = parser.parse_args()
 
     env = DirectInsertionEnv(meshcat=None)
+    if args.force_controller:
+        env.control_dt = 0.005
+        env.timeout = 25.0
     controllers = {}
     if not args.no_classical:
         controllers["classical"] = ClassicalInsertionExpert(env)
