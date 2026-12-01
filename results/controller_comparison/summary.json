@@ -1,0 +1,120 @@
+{
+  "complete": true,
+  "status": {
+    "rcc": "complete",
+    "anisotropic": "complete",
+    "unload": "complete",
+    "dither": "complete",
+    "anisotropic+unload": "complete",
+    "rcc+anisotropic+unload": "complete",
+    "anisotropic+unload+dither": "complete",
+    "anisotropic+unload+guided_search": "complete"
+  },
+  "reference": "results/full_insertion/trials.json",
+  "methods": [
+    {
+      "method": "rcc",
+      "label": "Remote-center compliance",
+      "successes": 10,
+      "trials": 20,
+      "mean_solve_s": 26.505000000000003,
+      "max_insertion_force_N": 42.449737559577805,
+      "force_aborts": 10,
+      "timeouts": 0,
+      "recovery_trials": 0,
+      "total_recoveries": 0,
+      "report": "rcc/trials.json"
+    },
+    {
+      "method": "anisotropic",
+      "label": "Anisotropic damping",
+      "successes": 20,
+      "trials": 20,
+      "mean_solve_s": 26.10575,
+      "max_insertion_force_N": 25.27806977068683,
+      "force_aborts": 0,
+      "timeouts": 0,
+      "recovery_trials": 0,
+      "total_recoveries": 0,
+      "report": "anisotropic/trials.json"
+    },
+    {
+      "method": "unload",
+      "label": "Unload and retry",
+      "successes": 14,
+      "trials": 20,
+      "mean_solve_s": 28.202142857142857,
+      "max_insertion_force_N": 34.226592906374265,
+      "force_aborts": 3,
+      "timeouts": 3,
+      "recovery_trials": 0,
+      "total_recoveries": 0,
+      "report": "unload/trials.json"
+    },
+    {
+      "method": "dither",
+      "label": "Dither recovery",
+      "successes": 14,
+      "trials": 20,
+      "mean_solve_s": 28.202142857142857,
+      "max_insertion_force_N": 34.226592906374265,
+      "force_aborts": 3,
+      "timeouts": 3,
+      "recovery_trials": 0,
+      "total_recoveries": 0,
+      "report": "dither/trials.json"
+    },
+    {
+      "method": "anisotropic+unload",
+      "label": "Anisotropic damping + unload",
+      "successes": 20,
+      "trials": 20,
+      "mean_solve_s": 26.10575,
+      "max_insertion_force_N": 25.27806977068683,
+      "force_aborts": 0,
+      "timeouts": 0,
+      "recovery_trials": 0,
+      "total_recoveries": 0,
+      "report": "anisotropic_unload/trials.json"
+    },
+    {
+      "method": "rcc+anisotropic+unload",
+      "label": "Remote-center + anisotropic damping + unload",
+      "successes": 15,
+      "trials": 20,
+      "mean_solve_s": 26.109333333333332,
+      "max_insertion_force_N": 56.67823685402492,
+      "force_aborts": 5,
+      "timeouts": 0,
+      "recovery_trials": 0,
+      "total_recoveries": 0,
+      "report": "rcc_anisotropic_unload/trials.json"
+    },
+    {
+      "method": "anisotropic+unload+dither",
+      "label": "Anisotropic damping + unload + dither",
+      "successes": 20,
+      "trials": 20,
+      "mean_solve_s": 26.10575,
+      "max_insertion_force_N": 25.27806977068683,
+      "force_aborts": 0,
+      "timeouts": 0,
+      "recovery_trials": 0,
+      "total_recoveries": 0,
+      "report": "anisotropic_unload_dither/trials.json"
+    },
+    {
+      "method": "anisotropic+unload+guided_search",
+      "label": "Anisotropic damping + unload + guided recovery",
+      "successes": 20,
+      "trials": 20,
+      "mean_solve_s": 26.10575,
+      "max_insertion_force_N": 25.27806977068683,
+      "force_aborts": 0,
+      "timeouts": 0,
+      "recovery_trials": 0,
+      "total_recoveries": 0,
+      "report": "../full_insertion/trials.json"
+    }
+  ]
+}

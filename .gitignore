@@ -20,3 +20,4 @@ Thumbs.db
 /results/*
 !/results/README.md
 !/results/full_insertion/
+!/results/controller_comparison/

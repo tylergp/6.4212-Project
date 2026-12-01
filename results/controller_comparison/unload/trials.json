@@ -1,0 +1,805 @@
+{
+  "seed": 9100,
+  "source_sha256": {
+    "controllers/contact_insertion.py": "1da7983af47bbf2c4adf7473953254498a5b363051afc0ed3e89797ab9eed824",
+    "controllers/direct_insertion.py": "5e04feacc98e39b82942461aac0cb852bfe1de7bf71e2eca0f4bf735eea24d42",
+    "controllers/alignment.py": "6a9ca85c5bf81487ca4236759029495708b42b674f4b7bb836922051120e1a28",
+    "evaluation/compare_force_methods.py": "6c9e05deaca9932b68ab55a72bcc78d3a366822e6020a946c03e7b57d861d969",
+    "assets/peg.sdf": "89b1680673732e5278877fb71d4aef689512567fa583190cc624b0e1f2be6b34",
+    "assets/peg_visual.obj": "81e2c2842c44981d6c79421e8f98a0aeba541211b4d03112464486c2d177bae9",
+    "assets/socket.sdf": "be62126432e83a33c99c9658477047d4f239fe449b292bab1cf305b14be319ad",
+    "assets/socket_sector.obj": "6fe26b1e03ae6ae3ce0fe8e4ed88ed910999426097eb09ec34253a2c315c87f8",
+    "pyproject.toml": "5b20ad47ba5bc398ad0757ad5987a199d449ce043fc8c5fa7f7b087155d03d97",
+    "uv.lock": "42a11a97192e1594894d96e4b59e4b4d21a0cadf2d5a2a0b39740c180e057e59",
+    "assets/table.sdf": "22786d19bfa1f00b2720844b292e95dc73772b329e0e7482773064ddd2a2c8e7",
+    "simulation/iiwa_peg.py": "2d66d1ffb0d68c4b1f6d45e7371df50aacc8af07e35857dd0626c45aef1cc0ad",
+    "evaluation/trial_video.py": "0a99e98e91aba2643a559a7817c67e3942f0bad4d2bb6cb0e96798885297eceb",
+    "evaluation/publish_results.py": "6c05761e895591896c5dcf1313a5d42683777f5290623c3adf45882421bf0047"
+  },
+  "connector_friction_static_dynamic": {
+    "peg_body": {
+      "collision_count": 1,
+      "coefficients": [
+        [
+          0.3,
+          0.2
+        ]
+      ]
+    },
+    "socket_body": {
+      "collision_count": 96,
+      "coefficients": [
+        [
+          0.3,
+          0.2
+        ]
+      ]
+    }
+  },
+  "package_versions": {
+    "drake": "1.57.0",
+    "manipulation": "2026.9.17.post1"
+  },
+  "physics_time_step": 0.001,
+  "contact_model": "point",
+  "discrete_contact_approximation": "SAP",
+  "start_distribution": "uniform radius and direction; simultaneous XY translation and XY tilt",
+  "replay_source": "results/full_insertion/trials.json",
+  "success_criterion": "table-contact",
+  "goal_depth": 0.04,
+  "insertion_force": 2.5,
+  "final_approach_distance": 0.001,
+  "final_approach_speed": 0.00035,
+  "bulk_speed_limit": 0.0025,
+  "velocity_tolerance": 0.0005,
+  "hold_time": 0.0,
+  "table_contact_min_force": 0.1,
+  "command_depth_margin": 0.001,
+  "timeout": 30.0,
+  "control_dt": 0.005,
+  "offset_range_mm": [
+    0.75,
+    2.5
+  ],
+  "tilt_range_deg": [
+    1,
+    5
+  ],
+  "depth_tolerance": 0.00015,
+  "lateral_tolerance": 0.0005,
+  "force_limit": 30.0,
+  "trials": [
+    {
+      "method": "unload",
+      "trial": 0,
+      "final_table_contact_force": 1.964748159992967,
+      "success": true,
+      "reason": "success",
+      "end_time": 27.7,
+      "completion_time": 27.7,
+      "peak_force": 23.03643491058641,
+      "peak_insertion_force": 23.03643491058641,
+      "final_depth": 0.03988227275022068,
+      "final_lateral_error": 0.0004965597259303388,
+      "steps": 5540,
+      "final_tilt_deg": 1.3521935513051726,
+      "recoveries": 0,
+      "recovery_events": [],
+      "phase_events": [
+        {
+          "time_s": 24.964999999999318,
+          "phase": "approach"
+        }
+      ],
+      "contact_seen": true,
+      "reset": {
+        "start_gap": 0.001,
+        "lateral_offset": [
+          -0.0016313332867824743,
+          -0.00018217408021022676
+        ],
+        "rotation_offset": [
+          0.00911540408048024,
+          -0.06589263843196697,
+          0.0
+        ]
+      },
+      "video": "videos/trial_01.mp4"
+    },
+    {
+      "method": "unload",
+      "trial": 1,
+      "final_table_contact_force": 0.7411694011502061,
+      "success": true,
+      "reason": "success",
+      "end_time": 29.955000000000002,
+      "completion_time": 29.955000000000002,
+      "peak_force": 7.51425478315793,
+      "peak_insertion_force": 7.51425478315793,
+      "final_depth": 0.039866728811856586,
+      "final_lateral_error": 0.000501699541268949,
+      "steps": 5991,
+      "final_tilt_deg": 1.5306331915393279,
+      "recoveries": 0,
+      "recovery_events": [],
+      "phase_events": [
+        {
+          "time_s": 27.61499999999879,
+          "phase": "approach"
+        }
+      ],
+      "contact_seen": true,
+      "reset": {
+        "start_gap": 0.001,
+        "lateral_offset": [
+          -0.0007687449120216359,
+          0.0018764638689675937
+        ],
+        "rotation_offset": [
+          0.026045125459004715,
+          -0.014330891009467588,
+          0.0
+        ]
+      },
+      "video": "videos/trial_02.mp4"
+    },
+    {
+      "method": "unload",
+      "trial": 2,
+      "final_table_contact_force": 0.0,
+      "success": false,
+      "reason": "timeout",
+      "end_time": 30.0,
+      "completion_time": null,
+      "peak_force": 16.546731269129673,
+      "peak_insertion_force": 16.546731269129673,
+      "final_depth": 0.03982414940067793,
+      "final_lateral_error": 0.0005016806457103013,
+      "steps": 6000,
+      "final_tilt_deg": 1.520759531972895,
+      "recoveries": 0,
+      "recovery_events": [],
+      "phase_events": [
+        {
+          "time_s": 27.449999999998823,
+          "phase": "approach"
+        }
+      ],
+      "contact_seen": true,
+      "reset": {
+        "start_gap": 0.001,
+        "lateral_offset": [
+          -0.0021602958260469388,
+          0.00040319815725042043
+        ],
+        "rotation_offset": [
+          -0.05105136062206544,
+          -0.0516957420975759,
+          0.0
+        ]
+      },
+      "video": "videos/trial_03.mp4"
+    },
+    {
+      "method": "unload",
+      "trial": 3,
+      "final_table_contact_force": 0.5050834576566524,
+      "success": true,
+      "reason": "success",
+      "end_time": 27.105,
+      "completion_time": 27.105,
+      "peak_force": 13.939303702380103,
+      "peak_insertion_force": 13.939303702380103,
+      "final_depth": 0.039869801588240765,
+      "final_lateral_error": 0.0005012796732221291,
+      "steps": 5421,
+      "final_tilt_deg": 1.496168462420842,
+      "recoveries": 0,
+      "recovery_events": [],
+      "phase_events": [
+        {
+          "time_s": 24.529999999999404,
+          "phase": "approach"
+        }
+      ],
+      "contact_seen": true,
+      "reset": {
+        "start_gap": 0.001,
+        "lateral_offset": [
+          -0.0011376625843638162,
+          -0.00024041902178189634
+        ],
+        "rotation_offset": [
+          -0.023764304299239484,
+          -0.03959209648026299,
+          0.0
+        ]
+      },
+      "video": "videos/trial_04.mp4"
+    },
+    {
+      "method": "unload",
+      "trial": 4,
+      "final_table_contact_force": 2.1166224413247825,
+      "success": true,
+      "reason": "success",
+      "end_time": 26.75,
+      "completion_time": 26.75,
+      "peak_force": 23.814494415406905,
+      "peak_insertion_force": 23.814494415406905,
+      "final_depth": 0.039876846963335356,
+      "final_lateral_error": 0.0005000832346066792,
+      "steps": 5350,
+      "final_tilt_deg": 1.416485699191061,
+      "recoveries": 0,
+      "recovery_events": [],
+      "phase_events": [
+        {
+          "time_s": 24.189999999999472,
+          "phase": "approach"
+        }
+      ],
+      "contact_seen": true,
+      "reset": {
+        "start_gap": 0.001,
+        "lateral_offset": [
+          -0.00046049762361400183,
+          0.0009931078573989767
+        ],
+        "rotation_offset": [
+          -0.021844887236937432,
+          -0.055337867047017236,
+          0.0
+        ]
+      },
+      "video": "videos/trial_05.mp4"
+    },
+    {
+      "method": "unload",
+      "trial": 5,
+      "final_table_contact_force": 0.473389053797004,
+      "success": true,
+      "reason": "success",
+      "end_time": 28.655,
+      "completion_time": 28.655,
+      "peak_force": 5.549940305316081,
+      "peak_insertion_force": 5.549940305316081,
+      "final_depth": 0.039867267243558,
+      "final_lateral_error": 0.0005009217766548572,
+      "steps": 5731,
+      "final_tilt_deg": 1.523977147357404,
+      "recoveries": 0,
+      "recovery_events": [],
+      "phase_events": [
+        {
+          "time_s": 26.00499999999911,
+          "phase": "approach"
+        }
+      ],
+      "contact_seen": true,
+      "reset": {
+        "start_gap": 0.001,
+        "lateral_offset": [
+          0.00043477221722345406,
+          0.0018817688054979138
+        ],
+        "rotation_offset": [
+          -0.03193542780427572,
+          0.000653506563457987,
+          0.0
+        ]
+      },
+      "video": "videos/trial_06.mp4"
+    },
+    {
+      "method": "unload",
+      "trial": 6,
+      "final_table_contact_force": 0.0,
+      "success": false,
+      "reason": "timeout",
+      "end_time": 30.0,
+      "completion_time": null,
+      "peak_force": 26.73015102510302,
+      "peak_insertion_force": 26.73015102510302,
+      "final_depth": 0.03971816498050772,
+      "final_lateral_error": 0.0005018033005935323,
+      "steps": 6000,
+      "final_tilt_deg": 1.4903308605752184,
+      "recoveries": 0,
+      "recovery_events": [],
+      "phase_events": [
+        {
+          "time_s": 28.21999999999867,
+          "phase": "approach"
+        }
+      ],
+      "contact_seen": true,
+      "reset": {
+        "start_gap": 0.001,
+        "lateral_offset": [
+          -0.0016312741344379244,
+          -0.0011465922694133155
+        ],
+        "rotation_offset": [
+          -0.05837787589059792,
+          -0.033479930524138675,
+          0.0
+        ]
+      },
+      "video": "videos/trial_07.mp4"
+    },
+    {
+      "method": "unload",
+      "trial": 7,
+      "final_table_contact_force": 0.45299304461615675,
+      "success": true,
+      "reason": "success",
+      "end_time": 27.235,
+      "completion_time": 27.235,
+      "peak_force": 6.900593146402082,
+      "peak_insertion_force": 6.900593146402082,
+      "final_depth": 0.03988607876553368,
+      "final_lateral_error": 0.0005009619187445528,
+      "steps": 5447,
+      "final_tilt_deg": 1.3086415541213299,
+      "recoveries": 0,
+      "recovery_events": [],
+      "phase_events": [
+        {
+          "time_s": 24.669999999999376,
+          "phase": "approach"
+        }
+      ],
+      "contact_seen": true,
+      "reset": {
+        "start_gap": 0.001,
+        "lateral_offset": [
+          0.0007243130549667153,
+          -0.001183333823335885
+        ],
+        "rotation_offset": [
+          0.003437082736129185,
+          0.02399084512438041,
+          0.0
+        ]
+      },
+      "video": "videos/trial_08.mp4"
+    },
+    {
+      "method": "unload",
+      "trial": 8,
+      "final_table_contact_force": 0.0,
+      "success": false,
+      "reason": "force_limit",
+      "end_time": 25.27,
+      "completion_time": null,
+      "peak_force": 34.226592906374265,
+      "peak_insertion_force": 34.226592906374265,
+      "final_depth": 0.038701914027810654,
+      "final_lateral_error": 0.0005027886925016025,
+      "steps": 5054,
+      "final_tilt_deg": 1.6070369144120624,
+      "recoveries": 0,
+      "recovery_events": [],
+      "phase_events": [],
+      "contact_seen": true,
+      "reset": {
+        "start_gap": 0.001,
+        "lateral_offset": [
+          0.0005153402989837329,
+          0.0009329147387778547
+        ],
+        "rotation_offset": [
+          -0.006772815918698501,
+          0.07475919785856054,
+          0.0
+        ]
+      },
+      "video": "videos/trial_09.mp4"
+    },
+    {
+      "method": "unload",
+      "trial": 9,
+      "final_table_contact_force": 1.9038450302052023,
+      "success": true,
+      "reason": "success",
+      "end_time": 29.385,
+      "completion_time": 29.385,
+      "peak_force": 8.3403747447175,
+      "peak_insertion_force": 8.3403747447175,
+      "final_depth": 0.039868128268227825,
+      "final_lateral_error": 0.0005019852839989306,
+      "steps": 5877,
+      "final_tilt_deg": 1.5156525264920977,
+      "recoveries": 0,
+      "recovery_events": [],
+      "phase_events": [
+        {
+          "time_s": 26.91499999999893,
+          "phase": "approach"
+        }
+      ],
+      "contact_seen": true,
+      "reset": {
+        "start_gap": 0.001,
+        "lateral_offset": [
+          -0.0017080303276183612,
+          0.000653052058883464
+        ],
+        "rotation_offset": [
+          0.02665186829183705,
+          -0.009598078165419712,
+          0.0
+        ]
+      },
+      "video": "videos/trial_10.mp4"
+    },
+    {
+      "method": "unload",
+      "trial": 10,
+      "final_table_contact_force": 0.7494153533174692,
+      "success": true,
+      "reason": "success",
+      "end_time": 26.945,
+      "completion_time": 26.945,
+      "peak_force": 15.3586369666545,
+      "peak_insertion_force": 15.3586369666545,
+      "final_depth": 0.03986925904690643,
+      "final_lateral_error": 0.0005017057455736671,
+      "steps": 5389,
+      "final_tilt_deg": 1.5015153787785924,
+      "recoveries": 0,
+      "recovery_events": [],
+      "phase_events": [
+        {
+          "time_s": 24.5449999999994,
+          "phase": "approach"
+        }
+      ],
+      "contact_seen": true,
+      "reset": {
+        "start_gap": 0.001,
+        "lateral_offset": [
+          -0.0009241158353118929,
+          0.0003598852507552709
+        ],
+        "rotation_offset": [
+          0.04158049663290347,
+          -0.01166639925011717,
+          0.0
+        ]
+      },
+      "video": "videos/trial_11.mp4"
+    },
+    {
+      "method": "unload",
+      "trial": 11,
+      "final_table_contact_force": 0.0,
+      "success": false,
+      "reason": "force_limit",
+      "end_time": 10.43,
+      "completion_time": null,
+      "peak_force": 30.42561945547189,
+      "peak_insertion_force": 30.42561945547189,
+      "final_depth": 0.0031085747170737435,
+      "final_lateral_error": 0.0005198023362952392,
+      "steps": 2086,
+      "final_tilt_deg": 2.0601835471546965,
+      "recoveries": 0,
+      "recovery_events": [],
+      "phase_events": [],
+      "contact_seen": true,
+      "reset": {
+        "start_gap": 0.001,
+        "lateral_offset": [
+          0.0007826784093682349,
+          -0.0011394174964159758
+        ],
+        "rotation_offset": [
+          -0.020783727747739695,
+          0.021167400620703134,
+          0.0
+        ]
+      },
+      "video": "videos/trial_12.mp4"
+    },
+    {
+      "method": "unload",
+      "trial": 12,
+      "final_table_contact_force": 1.9556904839648084,
+      "success": true,
+      "reason": "success",
+      "end_time": 29.78,
+      "completion_time": 29.78,
+      "peak_force": 16.26747901692175,
+      "peak_insertion_force": 16.26747901692175,
+      "final_depth": 0.0398822333631301,
+      "final_lateral_error": 0.0004990268716167131,
+      "steps": 5956,
+      "final_tilt_deg": 1.3510658488951397,
+      "recoveries": 0,
+      "recovery_events": [],
+      "phase_events": [
+        {
+          "time_s": 27.129999999998887,
+          "phase": "approach"
+        }
+      ],
+      "contact_seen": true,
+      "reset": {
+        "start_gap": 0.001,
+        "lateral_offset": [
+          0.0018846985357408876,
+          0.0012828197646934227
+        ],
+        "rotation_offset": [
+          -0.026474606585271555,
+          0.006685701555852483,
+          0.0
+        ]
+      },
+      "video": "videos/trial_13.mp4"
+    },
+    {
+      "method": "unload",
+      "trial": 13,
+      "final_table_contact_force": 0.0,
+      "success": false,
+      "reason": "force_limit",
+      "end_time": 10.92,
+      "completion_time": null,
+      "peak_force": 30.48007138485789,
+      "peak_insertion_force": 30.48007138485789,
+      "final_depth": 0.002996119754445449,
+      "final_lateral_error": 0.0006494207870997903,
+      "steps": 2184,
+      "final_tilt_deg": 4.470756711538307,
+      "recoveries": 0,
+      "recovery_events": [],
+      "phase_events": [],
+      "contact_seen": true,
+      "reset": {
+        "start_gap": 0.001,
+        "lateral_offset": [
+          0.001100749812841737,
+          -0.0012195847419003074
+        ],
+        "rotation_offset": [
+          0.0668218490829559,
+          -0.04710368470184213,
+          0.0
+        ]
+      },
+      "video": "videos/trial_14.mp4"
+    },
+    {
+      "method": "unload",
+      "trial": 14,
+      "final_table_contact_force": 0.0,
+      "success": false,
+      "reason": "timeout",
+      "end_time": 30.0,
+      "completion_time": null,
+      "peak_force": 7.011238483313664,
+      "peak_insertion_force": 7.011238483313664,
+      "final_depth": 0.03979706446432084,
+      "final_lateral_error": 0.0005013885556426436,
+      "steps": 6000,
+      "final_tilt_deg": 1.4688217280791152,
+      "recoveries": 0,
+      "recovery_events": [],
+      "phase_events": [
+        {
+          "time_s": 27.539999999998805,
+          "phase": "approach"
+        }
+      ],
+      "contact_seen": true,
+      "reset": {
+        "start_gap": 0.001,
+        "lateral_offset": [
+          -0.0008371143113263861,
+          0.0023508136096183872
+        ],
+        "rotation_offset": [
+          -0.0340632911486434,
+          0.0011652593746989636,
+          0.0
+        ]
+      },
+      "video": "videos/trial_15.mp4"
+    },
+    {
+      "method": "unload",
+      "trial": 15,
+      "final_table_contact_force": 0.4766156348920872,
+      "success": true,
+      "reason": "success",
+      "end_time": 27.89,
+      "completion_time": 27.89,
+      "peak_force": 11.37094040887253,
+      "peak_insertion_force": 11.37094040887253,
+      "final_depth": 0.03989173758042807,
+      "final_lateral_error": 0.0005002158480701365,
+      "steps": 5578,
+      "final_tilt_deg": 1.2439648980014728,
+      "recoveries": 0,
+      "recovery_events": [],
+      "phase_events": [
+        {
+          "time_s": 25.274999999999256,
+          "phase": "approach"
+        }
+      ],
+      "contact_seen": true,
+      "reset": {
+        "start_gap": 0.001,
+        "lateral_offset": [
+          0.0010621682757319345,
+          0.0011849143717111087
+        ],
+        "rotation_offset": [
+          -0.02328317896227026,
+          -0.0034815287574376736,
+          0.0
+        ]
+      },
+      "video": "videos/trial_16.mp4"
+    },
+    {
+      "method": "unload",
+      "trial": 16,
+      "final_table_contact_force": 1.8877706426113618,
+      "success": true,
+      "reason": "success",
+      "end_time": 26.465,
+      "completion_time": 26.465,
+      "peak_force": 8.27613545994056,
+      "peak_insertion_force": 8.27613545994056,
+      "final_depth": 0.03987397306307912,
+      "final_lateral_error": 0.0005015554756230774,
+      "steps": 5293,
+      "final_tilt_deg": 1.449171031060209,
+      "recoveries": 0,
+      "recovery_events": [],
+      "phase_events": [
+        {
+          "time_s": 23.969999999999516,
+          "phase": "approach"
+        }
+      ],
+      "contact_seen": true,
+      "reset": {
+        "start_gap": 0.001,
+        "lateral_offset": [
+          7.033050449804847e-05,
+          0.0009301861659027946
+        ],
+        "rotation_offset": [
+          -0.017638902104388114,
+          0.023759570401713382,
+          0.0
+        ]
+      },
+      "video": "videos/trial_17.mp4"
+    },
+    {
+      "method": "unload",
+      "trial": 17,
+      "final_table_contact_force": 9.019213079409912,
+      "success": true,
+      "reason": "success",
+      "end_time": 29.22,
+      "completion_time": 29.22,
+      "peak_force": 21.94117304985179,
+      "peak_insertion_force": 21.94117304985179,
+      "final_depth": 0.03987920150235588,
+      "final_lateral_error": 0.0005014007527775227,
+      "steps": 5844,
+      "final_tilt_deg": 1.3865732650657694,
+      "recoveries": 0,
+      "recovery_events": [],
+      "phase_events": [
+        {
+          "time_s": 26.75499999999896,
+          "phase": "approach"
+        }
+      ],
+      "contact_seen": true,
+      "reset": {
+        "start_gap": 0.001,
+        "lateral_offset": [
+          0.0014636544596120693,
+          0.0005310391682951097
+        ],
+        "rotation_offset": [
+          0.04497013204282124,
+          0.035827760394397785,
+          0.0
+        ]
+      },
+      "video": "videos/trial_18.mp4"
+    },
+    {
+      "method": "unload",
+      "trial": 18,
+      "final_table_contact_force": 0.72058995722964,
+      "success": true,
+      "reason": "success",
+      "end_time": 29.91,
+      "completion_time": 29.91,
+      "peak_force": 23.77901116900469,
+      "peak_insertion_force": 23.77901116900469,
+      "final_depth": 0.03986804735936098,
+      "final_lateral_error": 0.0005018491923516341,
+      "steps": 5982,
+      "final_tilt_deg": 1.5135421525791077,
+      "recoveries": 0,
+      "recovery_events": [],
+      "phase_events": [
+        {
+          "time_s": 27.909999999998732,
+          "phase": "approach"
+        }
+      ],
+      "contact_seen": true,
+      "reset": {
+        "start_gap": 0.001,
+        "lateral_offset": [
+          -0.0015693698615150205,
+          -0.0010705229293637166
+        ],
+        "rotation_offset": [
+          -0.05247703742809559,
+          0.023677216375660545,
+          0.0
+        ]
+      },
+      "video": "videos/trial_19.mp4"
+    },
+    {
+      "method": "unload",
+      "trial": 19,
+      "final_table_contact_force": 0.4222592879590036,
+      "success": true,
+      "reason": "success",
+      "end_time": 27.835,
+      "completion_time": 27.835,
+      "peak_force": 10.647707990154368,
+      "peak_insertion_force": 10.647707990154368,
+      "final_depth": 0.0398681826675858,
+      "final_lateral_error": 0.0004971040748087203,
+      "steps": 5567,
+      "final_tilt_deg": 1.5139146424526284,
+      "recoveries": 0,
+      "recovery_events": [],
+      "phase_events": [
+        {
+          "time_s": 25.30999999999925,
+          "phase": "approach"
+        }
+      ],
+      "contact_seen": true,
+      "reset": {
+        "start_gap": 0.001,
+        "lateral_offset": [
+          0.00037356196623077243,
+          -0.0016605692318842698
+        ],
+        "rotation_offset": [
+          0.03488746086619199,
+          0.005806878933070303,
+          0.0
+        ]
+      },
+      "video": "videos/trial_20.mp4"
+    }
+  ],
+  "comparison_runner_sha256": "cb998228ab988ac5e013accd1431f8f40fd77f0b3762f3a9a3c8291f0b3f508a",
+  "comparison_workers": 4,
+  "thread_environment": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+  }
+}

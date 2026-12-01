@@ -6,6 +6,8 @@ extension after the state-based system works.
 
 [Full-insertion trial results and 20 videos](results/full_insertion/README.md)
 
+[Controller comparison on the same 20 starts](results/controller_comparison/README.md)
+
 Reproduce the force-control trials in the Drake environment (`uv sync --group eval`):
 
 ```bash

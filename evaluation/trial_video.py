@@ -55,7 +55,7 @@ class TrialVideoRenderer:
                 image = Image.fromarray(pixels.data[:, :, :3].copy())
                 draw = ImageDraw.Draw(image)
                 draw.rectangle((0, 0, image.width, 68), fill=(22, 28, 38))
-                draw.text((12, 6), f'Trial {row["trial"] + 1:02d} | initial offset {initial_xy:.2f} mm | tilt {initial_tilt:.2f} deg', font=self.font)
+                draw.text((12, 6), f'{row["method"]} | trial {row["trial"] + 1:02d} | offset {initial_xy:.2f} mm | tilt {initial_tilt:.2f} deg', font=self.font)
                 draw.text((12, 29), f't = {min(t, row["end_time"]):.2f} s | depth {1000*np.interp(t,times,depths):.2f} mm | insertion peak {row["peak_insertion_force"]:.2f} N', font=self.font)
                 active = any(event["time_s"] <= t < event["time_s"] + 0.6 for event in row["recovery_events"])
                 if active:

@@ -8,11 +8,36 @@ from pathlib import Path
 
 import numpy as np
 
+METHOD_LABELS = {
+    "rcc": "Remote-center compliance",
+    "anisotropic": "Anisotropic damping",
+    "unload": "Unload and retry",
+    "dither": "Dither recovery",
+    "anisotropic+unload": "Anisotropic damping + unload",
+    "rcc+anisotropic+unload": "Remote-center + anisotropic damping + unload",
+    "anisotropic+unload+dither": "Anisotropic damping + unload + dither",
+    "anisotropic+unload+guided_search": "Anisotropic damping + unload + guided recovery",
+}
+
+METHOD_DESCRIPTIONS = {
+    "rcc": "Virtual compliance center 20 mm beyond the peg tip, with uniform translational damping.",
+    "anisotropic": "Lower sideways damping and lower tilt damping allow contact-driven alignment.",
+    "unload": "Uniform translational damping; stalled insertion unloads and resets the wrench equilibrium before retrying.",
+    "dither": "Uniform translational damping; stalled insertion adds 0.2 mm translational and 0.3 degree rotational oscillations at 1 Hz.",
+    "anisotropic+unload": "Directional compliance with unloading and equilibrium reset on a stall.",
+    "rcc+anisotropic+unload": "Virtual remote-center compliance with directional damping and unloading on a stall.",
+    "anisotropic+unload+dither": "Directional compliance with unloading followed by oscillatory recovery on a stall.",
+    "anisotropic+unload+guided_search": "Directional compliance with unloading and a contact-moment-guided sideways correction on a stall.",
+}
+
 
 def write_report(path):
     path = Path(path)
     report = json.loads(path.read_text())
     trials = report["trials"]
+    method = trials[0]["method"]
+    label = METHOD_LABELS.get(method, method)
+    title = f"{label}: insertion trials"
     rows = []
     table = []
     cards = []
@@ -55,13 +80,14 @@ def write_report(path):
     mean_time = np.mean([trial["end_time"] for trial in successes]) if successes else None
     mean_text = f"{mean_time:.2f} s" if mean_time is not None else "not reached"
     content = [
-        "# Full insertion trials", "",
+        f"# {title}", "",
         f'**{len(successes)}/{len(trials)} successful**. Mean successful solve time: {mean_text}. '
         f'Highest insertion force: {max(trial["peak_insertion_force"] for trial in trials):.2f} N.', "",
         f'Target insertion depth: **{1000*report["goal_depth"]:.1f} mm**; socket depth: **40 mm**. '
         f'Timeout: **{report["timeout"]:g} s**; force abort before table contact: **{report["force_limit"]:g} N**. '
         'The force abort is checked at control steps; measured peaks can exceed its threshold.', "",
-        'Controller: Cartesian admittance with anisotropic damping, unloading, and contact-moment-guided recovery. '
+        f'Controller: **{label}**, implemented as a Cartesian admittance variant. '
+        f'{METHOD_DESCRIPTIONS.get(method, "")} '
         f'Nominal axial drive: {report["insertion_force"]:g} N after the entrance; '
         '0.5 N near the entrance. Friction: static 0.3, dynamic 0.2. Peg and gripper weld unchanged.', "",
         f'Travel speed is capped at {1000*report["bulk_speed_limit"]:g} mm/s, '
@@ -94,11 +120,11 @@ def write_report(path):
         writer.writeheader()
         writer.writerows(rows)
     (path.parent / "index.html").write_text(
-        '<!doctype html><meta charset="utf-8"><title>Full insertion trials</title>'
+        f'<!doctype html><meta charset="utf-8"><title>{html.escape(title)}</title>'
         '<style>body{font:16px system-ui;max-width:1000px;margin:24px auto;background:#eef1f5}'
         'article{background:white;padding:16px;margin:20px 0;border-radius:10px}'
         'video{width:100%;max-width:800px}</style>'
-        f'<h1>Full insertion: {len(successes)}/{len(trials)} successful</h1>'
+        f'<h1>{html.escape(label)}: {len(successes)}/{len(trials)} successful</h1>'
         f'<p>Target {1000*report["goal_depth"]:g} mm; timeout {report["timeout"]:g} s; force abort {report["force_limit"]:g} N.</p>'
         + "\n".join(cards), encoding="utf-8")
 
