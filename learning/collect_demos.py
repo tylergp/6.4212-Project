@@ -8,6 +8,19 @@ From the repository root (needs Drake):
     # Base task: centered descent with ClassicalInsertionExpert, 50 Hz.
     python learning/collect_demos.py --task base --episodes 200 --workers 4 --seed 0
 
+    # Force task with noise injection (DART): the robot executes the expert's
+    # command plus small smooth nudges; the label is the expert's command from
+    # the state actually reached. Pilot a noise level first (aim for roughly
+    # 70-90% expert success), then collect.
+    python learning/collect_demos.py --task force --episodes 20 --workers 4 --seed 22100 \
+        --noise-mm 0.1 --noise-deg 0.1
+
+    # Force task, DAgger round: a trained policy drives, the expert labels
+    # every state it reaches (--beta: fraction of episodes the expert drives).
+    python learning/collect_demos.py --task force --episodes 200 --workers 4 --seed 23000 \
+        --dagger-policy results/checkpoints/force_flow_v2/policy_selected.pt \
+        --temporal-ensemble
+
 Each run writes data/<task>_demos/run_<time>_<id>/episode_XXXX.npz (schema 2,
 the format learning/build_dataset.py reads) plus run.json with the settings
 and per-episode outcomes. All episodes are saved; build_dataset.py keeps the
@@ -18,6 +31,12 @@ depend on --workers. Use seeds that differ from the evaluation sets
 Force episodes also store, per step, the previous command the expert saw
 (previous_command_pose, the policy's command_in_tip input), the expert's
 internal mode/phase, and the biased estimate (socket_estimate_pose).
+
+Noise-injected and DAgger episodes are "relabeled": command_pose holds the
+expert's command at each visited state (the training label) and
+executed_command_pose what the robot actually ran. build_dataset.py keeps
+relabeled episodes even when they fail, since every label is still the
+expert's answer for a state the policy may reach.
 """
 
 import argparse
@@ -51,13 +70,28 @@ def plan_resets(task, episodes, seed, start_gap_range, lateral_offset_max):
     return resets
 
 
-def _init_worker(task, method):
+def _init_worker(task, method, noise=None, dagger=None):
     for key in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
         os.environ[key] = "1"
+    _WORKER.update(noise=noise, dagger=dagger)
     if task == "force":
-        from controllers.force_task import ContactInsertionExpert, ForceTaskEnv
+        from controllers.force_task import (
+            CommandPerturbation, ContactInsertionExpert, ForceTaskEnv, RelabelingController,
+        )
         env = ForceTaskEnv(meshcat=None)
         expert = ContactInsertionExpert(env, method)
+        if noise is not None:
+            _WORKER["perturbation"] = CommandPerturbation(**noise["params"])
+        if dagger is not None:
+            from learning.policy_runtime import ChunkedPolicyController
+            policy = ChunkedPolicyController(
+                dagger["policy"], action_horizon=dagger["action_horizon"],
+                device=dagger["device"], seed=dagger["seed"],
+                control_dt=env.control_dt, temporal_ensemble=dagger["temporal_ensemble"],
+                ensemble_decay=dagger["ensemble_decay"])
+            if policy.config.get("task") != "force":
+                raise ValueError("--dagger-policy must be trained on the force task")
+            expert = RelabelingController(expert, policy, dagger["beta"])
     else:
         from controllers.direct_insertion import ClassicalInsertionExpert, DirectInsertionEnv
         env = DirectInsertionEnv(meshcat=None)
@@ -71,17 +105,39 @@ def _collect_one(index, reset, output, seed):
     started = time.time()
     if task == "force":
         from controllers.force_task import run_force_episode
+        episode_rng = np.random.default_rng([seed, index])
+        noise, dagger = _WORKER["noise"], _WORKER["dagger"]
+        noisy = noise is not None and episode_rng.random() < noise["fraction"]
+        base_expert = expert.expert if dagger is not None else expert
+        base_expert.perturbation = None
+        if noisy:
+            _WORKER["perturbation"].reset(episode_rng)
+            base_expert.perturbation = _WORKER["perturbation"]
+        if dagger is not None:
+            expert.rng = episode_rng
+            expert.policy.episode = index  # policy sampling seed = seed + index
         summary, fields = run_force_episode(env, expert, reset, record=True)
         steps = len(fields["tip_pose"])
-        fields["previous_command_pose"] = expert.log["previous_command_pose"][:steps]
-        fields["expert_mode"] = expert.log["expert_mode"][:steps]
-        fields["expert_phase"] = expert.log["expert_phase"][:steps]
+        log = expert.log
+        relabeled = noisy or dagger is not None
+        if relabeled:
+            fields["executed_command_pose"] = fields["command_pose"]
+            fields["command_pose"] = log["expert_command_pose"][:steps]
+        fields["previous_command_pose"] = log["previous_command_pose"][:steps]
+        fields["expert_mode"] = log["expert_mode"][:steps]
+        fields["expert_phase"] = log["expert_phase"][:steps]
         fields["socket_estimate_pose"] = env.socket_estimate_pose.GetAsMatrix4()
         summary["recoveries"] = expert.recoveries
         extra = {"task": "force", "controller": "ContactInsertionController",
                  "contact_method": _WORKER["method"],
                  "task_config": env.task_config.to_dict(),
-                 "socket_estimate_world": env.socket_estimate_pose.GetAsMatrix4().tolist()}
+                 "socket_estimate_world": env.socket_estimate_pose.GetAsMatrix4().tolist(),
+                 "relabeled": relabeled,
+                 "label_source": ("expert command at each visited state" if relabeled
+                                  else "executed expert command"),
+                 "noise": noise["params"] if noisy else None,
+                 "dagger": ({**dagger, "expert_drove": bool(expert.use_expert)}
+                            if dagger is not None else None)}
     else:
         summary, fields = run_episode(env, expert, reset["start_gap"],
                                       tuple(reset["lateral_offset"]), record=True)
@@ -113,9 +169,47 @@ def main():
                         help="Base task start-gap range, m.")
     parser.add_argument("--lateral-offset-max", type=float, default=0.0,
                         help="Base task lateral start offset, m.")
+    parser.add_argument("--noise-mm", type=float, default=0.0,
+                        help="Force task: std of the injected lateral offset, mm. "
+                             "0 disables noise injection.")
+    parser.add_argument("--noise-axial-factor", type=float, default=0.0,
+                        help="Axial offset std as a fraction of --noise-mm (default 0).")
+    parser.add_argument("--noise-deg", type=float, default=0.15,
+                        help="Force task: std of the injected tilt offset, degrees.")
+    parser.add_argument("--noise-tau", type=float, default=0.3,
+                        help="Force task: noise time constant, s.")
+    parser.add_argument("--noise-fraction", type=float, default=1.0,
+                        help="Fraction of episodes that get noise.")
+    parser.add_argument("--dagger-policy", type=Path, default=None,
+                        help="Force task: checkpoint that drives while the expert labels.")
+    parser.add_argument("--beta", type=float, default=0.0,
+                        help="DAgger: fraction of episodes the expert drives instead.")
+    parser.add_argument("--action-horizon", type=int, default=None,
+                        help="DAgger policy: executed steps per chunk.")
+    parser.add_argument("--temporal-ensemble", action="store_true",
+                        help="DAgger policy: temporal ensembling.")
+    parser.add_argument("--ensemble-decay", type=float, default=0.01)
+    parser.add_argument("--device", default=None, help="DAgger policy device.")
     parser.add_argument("--output", type=Path, default=None,
                         help="Parent directory (default data/<task>_demos).")
     args = parser.parse_args()
+    if args.task != "force" and (args.noise_mm > 0 or args.dagger_policy):
+        parser.error("noise injection and DAgger are implemented for the force task")
+    if args.noise_mm > 0 and args.dagger_policy:
+        parser.error("use either --noise-mm or --dagger-policy in one run")
+    noise = None
+    if args.noise_mm > 0:
+        noise = {"fraction": args.noise_fraction, "params": {
+            "translation_std": args.noise_mm / 1000.0,
+            "rotation_std_deg": args.noise_deg, "tau": args.noise_tau,
+            "axial_factor": args.noise_axial_factor}}
+    dagger = None
+    if args.dagger_policy:
+        dagger = {"policy": str(args.dagger_policy), "beta": args.beta,
+                  "action_horizon": args.action_horizon,
+                  "temporal_ensemble": args.temporal_ensemble,
+                  "ensemble_decay": args.ensemble_decay, "device": args.device,
+                  "seed": args.seed}
     if args.episodes < 1 or args.workers < 1:
         parser.error("--episodes and --workers must be positive")
     from evaluation.trials import FORCE_SEEDS
@@ -134,13 +228,15 @@ def main():
         "task_config": FORCE_TASK.to_dict() if args.task == "force" else {
             "start_gap_range": args.start_gap_range,
             "lateral_offset_max": args.lateral_offset_max},
+        "noise": noise, "dagger": dagger,
         "resets": resets, "results": [],
     }
-    print(f"Collecting {args.episodes} {args.task} episodes with {args.workers} workers "
-          f"into {output}", flush=True)
+    mode = ("DAgger" if dagger else "noise-injected" if noise else "expert")
+    print(f"Collecting {args.episodes} {mode} {args.task} episodes with {args.workers} "
+          f"workers into {output}", flush=True)
     started = time.time()
     with ProcessPoolExecutor(max_workers=args.workers, initializer=_init_worker,
-                             initargs=(args.task, args.method)) as pool:
+                             initargs=(args.task, args.method, noise, dagger)) as pool:
         futures = [pool.submit(_collect_one, i, reset, str(output), args.seed)
                    for i, reset in enumerate(resets)]
         for done, future in enumerate(as_completed(futures), start=1):

@@ -112,3 +112,20 @@ def interpolate_pose(X_start, X_end, alpha):
     R = R0 @ so3_exp(alpha * so3_log(R0.T @ R1))
     p = (1.0 - alpha) * X_start[:3, 3] + alpha * X_end[:3, 3]
     return make_pose(R, p)
+
+
+def average_poses(poses, weights):
+    """Weighted mean of (N, 4, 4) poses: mean translation, chordal-mean rotation.
+
+    The rotation is the weighted sum of rotation matrices projected back onto
+    SO(3) (nearest rotation by SVD); for nearby rotations this matches the
+    geodesic mean to second order.
+    """
+    poses = np.asarray(poses, dtype=float)
+    w = np.asarray(weights, dtype=float)
+    w = w / w.sum()
+    p = np.einsum("n,ni->i", w, poses[:, :3, 3])
+    M = np.einsum("n,nij->ij", w, poses[:, :3, :3])
+    U, _, Vt = np.linalg.svd(M)
+    D = np.diag([1.0, 1.0, np.sign(np.linalg.det(U @ Vt))])
+    return make_pose(U @ D @ Vt, p)

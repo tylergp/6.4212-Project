@@ -10,9 +10,9 @@ Example, from the repository root:
 --obs_keys, --stride and --epochs default by the dataset's task (manifest.json):
     base   50 Hz recording, stride 5 (10 Hz policy), 300 epochs,
            obs tip_pose_in_socket + tip_velocity + contact_wrench
-    force  200 Hz recording, stride 10 (20 Hz policy), 150 epochs (~55k
-           gradient steps for ~200 episodes), obs tip_pose_in_estimate +
-           command_in_tip + tip_velocity + contact_wrench (biased estimate only)
+    force  200 Hz recording, stride 10 (20 Hz policy), as many epochs as give
+           --target_steps (default 70k) gradient steps, obs tip_pose_in_estimate
+           + command_in_tip + tip_velocity + contact_wrench (biased estimate only)
 
 Writes to --save_dir:
     policy_best.pt        EMA weights with the lowest validation chunk error
@@ -47,8 +47,11 @@ from learning.features import (
 )
 
 TASK_DEFAULTS = {
+    # epochs, or target_steps: epochs = ceil(target_steps / batches per epoch),
+    # so the training budget stays ~constant as the dataset grows.
     "base": {"stride": 5, "epochs": 300},
-    "force": {"stride": 10, "epochs": 150},
+    "force": {"stride": 10, "target_steps": 70000},
+    "alignment_insertion": {"stride": 10, "target_steps": 70000},
 }
 from learning.models import POLICY_TYPES, BCPolicy
 
@@ -70,7 +73,10 @@ def parse_args(argv=None):
                    help="Steps executed before replanning (stored for deployment).")
     p.add_argument("--batch_size", type=int, default=256)
     p.add_argument("--epochs", type=int, default=None,
-                   help="Default: base 300, force 150.")
+                   help="Default: base 300; force from --target_steps.")
+    p.add_argument("--target_steps", type=int, default=None,
+                   help="Gradient-step budget used when --epochs is not given "
+                        "(default: force 70000).")
     p.add_argument("--lr", type=float, default=1e-4)
     p.add_argument("--weight_decay", type=float, default=1e-6)
     p.add_argument("--warmup_steps", type=int, default=500)
@@ -80,7 +86,8 @@ def parse_args(argv=None):
     p.add_argument("--flow_steps", type=int, default=10)
     p.add_argument("--diffusion_train_steps", type=int, default=100)
     p.add_argument("--diffusion_inference_steps", type=int, default=16)
-    p.add_argument("--val_every", type=int, default=10)
+    p.add_argument("--val_every", type=int, default=None,
+                   help="Epochs between validations (default: ~15 per run).")
     p.add_argument("--keep_top_k", type=int, default=5,
                    help="Candidate checkpoints kept for rollout selection (0: none).")
     p.add_argument("--val_samples", type=int, default=1024,
@@ -168,13 +175,15 @@ def main(argv=None):
 
     arrays, manifest = load_dataset(args.dataset_path)
     task = manifest.get("task", "base")
-    defaults = TASK_DEFAULTS.get(task, TASK_DEFAULTS["base"])
+    if task not in TASK_DEFAULTS and (args.obs_keys is None or args.stride is None):
+        raise SystemExit(f"Unknown task {task!r}: pass --obs_keys and --stride explicitly.")
+    defaults = TASK_DEFAULTS.get(task, {})
     if args.obs_keys is None:
-        args.obs_keys = list(TASK_OBS_KEYS.get(task, TASK_OBS_KEYS["base"]))
+        args.obs_keys = list(TASK_OBS_KEYS[task])
     if args.stride is None:
         args.stride = defaults["stride"]
-    if args.epochs is None:
-        args.epochs = defaults["epochs"]
+    if args.target_steps is None:
+        args.target_steps = defaults.get("target_steps")
     window_kwargs = dict(obs_keys=tuple(args.obs_keys), obs_horizon=args.obs_horizon,
                          pred_horizon=args.pred_horizon, stride=args.stride)
     obs_tr, act_tr = make_windows(arrays, split="train", **window_kwargs)
@@ -183,6 +192,12 @@ def main(argv=None):
     except RuntimeError:
         print("No validation episodes; validating on training windows.")
         obs_va, act_va = obs_tr, act_tr
+    batches_per_epoch = max(1, len(obs_tr) // args.batch_size)
+    if args.epochs is None:
+        args.epochs = (math.ceil(args.target_steps / batches_per_epoch)
+                       if args.target_steps else defaults.get("epochs", 300))
+    if args.val_every is None:
+        args.val_every = max(1, args.epochs // 15)
     rng = np.random.default_rng(args.seed)
     if len(obs_va) > args.val_samples:
         keep = rng.choice(len(obs_va), args.val_samples, replace=False)

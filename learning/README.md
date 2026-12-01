@@ -57,6 +57,34 @@ python evaluation/analyze.py results/eval/force_v1.csv
 
 For the base task, use `--task base` in steps 1 and 5 and the `base_*` trial sets.
 
+## Closing the gap to the classical controller
+
+Plain behavior cloning reproduces the expert's targets closely (about 0.03 mm
+chunk error) but fails in closed loop. The policy drifts into states, such as
+jams and harder contact, that the expert never demonstrated: compounding error.
+Three tools address this:
+
+- **Temporal ensembling** (`--temporal-ensemble` in `run_trials.py`,
+  `select_checkpoint.py` and DAgger collection) samples a chunk every policy
+  step and executes the weighted average of all predictions for that step.
+  This gives the reaction time of replanning every step without the stalls
+  seen at `--action-horizon 1`.
+- **Noise injection (DART)**: `collect_demos.py --noise-mm 0.1 --noise-deg 0.1`
+  nudges the executed commands with small, smooth, bounded random increments
+  (lateral and tilt; no axial noise by default). The expert labels each state
+  the robot actually reaches. Pilot about 20 episodes first and pick a level
+  where the expert still succeeds roughly 70–90% of the time.
+- **DAgger**: `collect_demos.py --dagger-policy <checkpoint>` lets a trained
+  policy drive while Cameron's controller labels every state it reaches
+  (`--beta` lets the expert drive a fraction of episodes). Rebuild the dataset
+  from all runs (expert, noise and DAgger) and retrain; repeat 2–3 rounds.
+
+Noise-injected and DAgger episodes are kept by `build_dataset.py` even when they
+fail, because each label is still the expert's command for a visited state.
+For force data, `train_policy.py` sets the number of epochs to give
+`--target_steps` (70k) gradient steps, so the cost stays about the same as the
+dataset grows.
+
 Important training options: `--stride` (policy rate = recording rate / stride), `--obs_horizon`, `--pred_horizon` (must be divisible by 4 for the
 U-Net), `--action_horizon` (executed steps per chunk, can be overridden at
 evaluation), `--obs_keys`, and `--policy_type {mlp, flow_matching, diffusion}`.
@@ -90,7 +118,7 @@ reproduces the recorded commands. None of these tests need Drake or PyTorch.
 
 ## Not yet covered
 
-Image observations (the vision extension), DAgger, and the alignment phase.
+Image observations (the vision extension) and the alignment phase.
 The plan for alignment is a second, chained policy trained with the same tools
 on Daniel's `controllers/alignment.py` episodes (which already save
 `command_pose` and an estimated `socket_pose`).

@@ -13,6 +13,12 @@ statistics from the training episodes, so one dataset serves many runs.
 Per-step arrays are stored as float32; constant per-episode poses (true and
 estimated socket entrance) are stored once per episode.
 
+Relabeled episodes (noise-injected or DAgger collection, metadata
+"relabeled": true) are kept even when unsuccessful, because every recorded
+label is the expert's command for a state that was actually visited; use
+--drop-failed-relabeled to exclude them. Plain expert episodes are kept only
+when successful (unless --include-failures).
+
 Example, from the repository root:
     python learning/build_dataset.py data/force_demos/run_* --output data/datasets/force_v1
 """
@@ -87,12 +93,14 @@ def split_episodes(num_episodes, val_fraction, seed):
     return val
 
 
-def build(paths, output, val_fraction=0.1, split_seed=0, include_failures=False):
+def build(paths, output, val_fraction=0.1, split_seed=0, include_failures=False,
+          keep_failed_relabeled=True):
     files = find_episode_files(paths)
     episodes, sources, metadatas, skipped = [], [], [], []
     for path in files:
         episode, success, metadata = load_episode(path)
-        if not success and not include_failures:
+        relabeled = bool(metadata.get("relabeled"))
+        if not success and not include_failures and not (relabeled and keep_failed_relabeled):
             skipped.append(str(path))
             continue
         episodes.append(episode)
@@ -139,6 +147,11 @@ def build(paths, output, val_fraction=0.1, split_seed=0, include_failures=False)
         "num_steps": int(lengths.sum()),
         "episode_lengths": lengths.tolist(),
         "num_val_episodes": int(arrays["val_episode_mask"].sum()),
+        "num_relabeled_episodes": sum(bool(m.get("relabeled")) for m in metadatas),
+        "num_noise_episodes": sum(bool(m.get("noise")) for m in metadatas),
+        "num_dagger_episodes": sum(bool(m.get("dagger")) for m in metadatas),
+        "num_failed_kept": sum(not m.get("summary", {}).get("success", True)
+                               for m in metadatas),
         "val_fraction": val_fraction,
         "split_seed": split_seed,
         "include_failures": include_failures,
@@ -167,14 +180,20 @@ def main():
     parser.add_argument("--val-fraction", type=float, default=0.1)
     parser.add_argument("--split-seed", type=int, default=0)
     parser.add_argument("--include-failures", action="store_true",
-                        help="Keep unsuccessful episodes (normally discarded).")
+                        help="Keep unsuccessful plain expert episodes (normally discarded).")
+    parser.add_argument("--drop-failed-relabeled", action="store_true",
+                        help="Discard unsuccessful noise-injected / DAgger episodes too.")
     args = parser.parse_args()
     manifest = build(args.inputs, args.output, args.val_fraction,
-                     args.split_seed, args.include_failures)
+                     args.split_seed, args.include_failures,
+                     keep_failed_relabeled=not args.drop_failed_relabeled)
     size_mb = (args.output / "dataset.npz").stat().st_size / 1e6
     print(f"Wrote {args.output}/dataset.npz ({size_mb:.0f} MB): task {manifest['task']}, "
           f"{manifest['num_episodes']} episodes ({manifest['num_val_episodes']} validation), "
           f"{manifest['num_steps']} steps at {1 / manifest['control_dt']:.0f} Hz; "
+          f"{manifest['num_noise_episodes']} noise-injected, "
+          f"{manifest['num_dagger_episodes']} DAgger, "
+          f"{manifest['num_failed_kept']} failed relabeled kept; "
           f"skipped {len(manifest['skipped_unsuccessful'])} unsuccessful.")
 
 
