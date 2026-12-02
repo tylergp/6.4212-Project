@@ -42,7 +42,8 @@ squeue -u $USER          # monitor; logs go to the #SBATCH -o path
 ```
 
 The policy rate, epochs and observation features default by the dataset's task
-(force: 20 Hz, 150 epochs). The script also reads `DATASET` (full path),
+(force and alignment: 20 Hz; force 70k gradient steps, alignment 40k). For
+alignment, use e.g. `DATASET_NAME=align_v1,RUN_NAME=align_flow_v1`. The script also reads `DATASET` (full path),
 `STRIDE`, `EPOCHS`, `OBS_HORIZON`, `PRED_HORIZON`, `ACTION_HORIZON`,
 `BATCH_SIZE`, `KEEP_TOP_K` (default 3), `SEED`, and `EXTRA_ARGS` (passed
 straight to `train_policy.py`, e.g. `EXTRA_ARGS="--down_dims 128 256 512"`).

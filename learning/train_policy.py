@@ -13,6 +13,8 @@ Example, from the repository root:
     force  200 Hz recording, stride 10 (20 Hz policy), as many epochs as give
            --target_steps (default 70k) gradient steps, obs tip_pose_in_estimate
            + command_in_tip + tip_velocity + contact_wrench (biased estimate only)
+    alignment  200 Hz recording, stride 10 (20 Hz policy), --target_steps 40k,
+           obs tip_pose_in_estimate + command_in_tip + tip_velocity
 
 Writes to --save_dir:
     policy_best.pt        EMA weights with the lowest validation chunk error
@@ -51,6 +53,7 @@ TASK_DEFAULTS = {
     # so the training budget stays ~constant as the dataset grows.
     "base": {"stride": 5, "epochs": 300},
     "force": {"stride": 10, "target_steps": 70000},
+    "alignment": {"stride": 10, "target_steps": 40000},
     "alignment_insertion": {"stride": 10, "target_steps": 70000},
 }
 from learning.models import POLICY_TYPES, BCPolicy

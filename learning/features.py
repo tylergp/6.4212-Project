@@ -77,6 +77,9 @@ DEFAULT_OBS_KEYS = ("tip_pose_in_socket", "tip_velocity", "contact_wrench")
 TASK_OBS_KEYS = {
     "base": DEFAULT_OBS_KEYS,
     "force": ("tip_pose_in_estimate", "command_in_tip", "tip_velocity", "contact_wrench"),
+    # Alignment (free space, no contact): pose relative to the estimate, the
+    # command in force, and the tip twist.
+    "alignment": ("tip_pose_in_estimate", "command_in_tip", "tip_velocity"),
     # controllers/overall_controller.py episodes (alignment + insertion, 200 Hz):
     # same estimate-only inputs, so the true socket pose is never a default input.
     "alignment_insertion": ("tip_pose_in_estimate", "command_in_tip", "tip_velocity",

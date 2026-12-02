@@ -21,6 +21,7 @@ learned policies in Drake. The observation, action and timing conventions are in
 | Task | Expert | Recording | Policy (default) | Success |
 | --- | --- | --- | --- | --- |
 | `force` | Cameron's `ContactInsertionController` (anisotropic damping), told a **biased** socket estimate | 200 Hz | 20 Hz (`--stride 10`), 150 epochs; obs `tip_pose_in_estimate`, `command_in_tip`, `tip_velocity`, `contact_wrench` | first table contact (30 s, 30 N abort) |
+| `alignment` | Daniel's `ClassicalAlignmentExpert`: from 20–30 mm away and 3–10° tilt to upright over the **estimated** entrance at 10 mm height | 200 Hz | 20 Hz (`--stride 10`), 40k gradient steps; obs `tip_pose_in_estimate`, `command_in_tip`, `tip_velocity` | settled within 0.05 mm / 0.25° of the hover target for 0.2 s (15 s limit) |
 | `base` | `ClassicalInsertionExpert`, centered | 50 Hz | 10 Hz (`--stride 5`), 300 epochs; obs `tip_pose_in_socket`, `tip_velocity`, `contact_wrench` | settled at depth |
 
 The force task is defined once in `controllers/force_task.py` (settings in
@@ -56,6 +57,33 @@ python evaluation/analyze.py results/eval/force_v1.csv
 ```
 
 For the base task, use `--task base` in steps 1 and 5 and the `base_*` trial sets.
+
+### Alignment
+
+The alignment task (`controllers/alignment_task.py`, settings in
+`alignment_task_spec.py`) is the first phase of Daniel's
+`controllers/overall_controller.py`, at the same 200 Hz, 20 mm/s and 15 s
+limits, so an alignment policy can later be chained with the force-insertion
+policy. Its estimated entrance carries a 0.6–1.0 mm radial bias, the error the
+insertion phase must absorb; both the classical controller and the policy aim
+at the estimate.
+
+```bash
+python learning/collect_demos.py --task alignment --episodes 500 --workers 4 --seed 30000
+python learning/build_dataset.py data/alignment_demos/run_* --output data/datasets/align_v1
+python learning/train_policy.py --dataset_path data/datasets/align_v1 \
+    --policy_type flow_matching --save_dir results/checkpoints/align_flow_v1
+python evaluation/select_checkpoint.py results/checkpoints/align_flow_v1 --workers 4
+python evaluation/run_trials.py --task alignment --workers 4 \
+    --trials evaluation/configs/alignment_in_distribution.json \
+    --policy flow=results/checkpoints/align_flow_v1/policy_selected.pt \
+    --output results/eval/alignment_v1.csv
+```
+
+Noise injection and DAgger (`--noise-mm`, `--dagger-policy`) also work with
+`--task alignment`. The alignment success test requires the peg to be nearly
+at rest, so noise-injected alignment episodes rarely count as successes, but
+their labels are still kept.
 
 ## Closing the gap to the classical controller
 
