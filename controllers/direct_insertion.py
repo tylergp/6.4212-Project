@@ -70,6 +70,7 @@ import time
 import uuid
 
 import numpy as np
+from pydrake.geometry import Meshcat
 from manipulation.utils import ConfigureParser
 from pydrake.all import (
     AddMultibodyPlantSceneGraph,
@@ -840,6 +841,17 @@ def main():
         parser.error("Tilt range must satisfy 0 <= MIN <= MAX <= 20 degrees")
     meshcat = None if args.headless else StartMeshcat()
     env = DirectInsertionEnv(meshcat)
+    if meshcat is not None:
+        camera = Meshcat.PerspectiveCamera()
+        camera.near = 0.0001
+        camera.far = 10.0
+        camera.fov = 45.0
+        meshcat.SetCamera(camera)
+
+        meshcat.SetCameraPose(
+            [0.580, -0.040, 0.075],
+            [0.550,  0.000, 0.025],
+        )
     if args.controller == "force":
         env.control_dt = 0.005
         env.timeout = 25.0

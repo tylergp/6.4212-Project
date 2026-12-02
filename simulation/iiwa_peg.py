@@ -48,6 +48,7 @@ directives:
 def add_socket(plant, parser):
     """Weld the 40 mm-deep socket with an 11 mm bore and 3 mm chamfer."""
     socket_path = Path(__file__).resolve().parents[1] / "assets" / "socket.sdf"
+    # socket_path = Path(__file__).resolve().parents[1] / "assets" / "socket_transparent.sdf"
     socket = parser.AddModels(str(socket_path))[0]
     plant.WeldFrames(
         plant.world_frame(),
@@ -86,9 +87,49 @@ def build_assembly(meshcat=None):
 
 
 def main():
+    import numpy as np
+    from pydrake.all import InverseKinematics, Solve
+
     meshcat = StartMeshcat()
-    diagram, _ = build_assembly(meshcat)
+    diagram, plant = build_assembly(meshcat)
     context = diagram.CreateDefaultContext()
+    plant_context = plant.GetMyMutableContextFromRoot(context)
+
+    # Starting posture for the IK solver.
+    iiwa = plant.GetModelInstanceByName("iiwa")
+    plant.SetPositions(
+        plant_context, iiwa,
+        [0.0, 0.4, 0.0, -1.6, 0.0, 1.2, 0.0],
+    )
+    seed = plant.GetPositions(plant_context).copy()
+
+    peg = plant.GetModelInstanceByName("peg")
+    tip = plant.GetFrameByName("peg_tip", peg)
+
+    # Height above the hole entrance, in meters.
+    preview_height = -0.002
+    target = np.array(SOCKET_ENTRANCE) + [0.0, 0.0, preview_height]
+
+    ik = InverseKinematics(plant, plant_context)
+    ik.AddPositionConstraint(
+        tip, np.zeros(3), plant.world_frame(),
+        target - 1e-6, target + 1e-6,
+    )
+    # Keep the peg pointing downward.
+    ik.AddOrientationConstraint(
+        plant.world_frame(), RotationMatrix.MakeXRotation(np.pi),
+        tip, RotationMatrix(), 0.001,
+    )
+    ik.prog().AddQuadraticErrorCost(
+        np.eye(seed.size), seed, ik.q(),
+    )
+    ik.prog().SetInitialGuess(ik.q(), seed)
+
+    result = Solve(ik.prog())
+    if not result.is_success():
+        raise RuntimeError("Could not solve the preview pose.")
+
+    plant.SetPositions(plant_context, result.GetSolution(ik.q()))
     diagram.ForcedPublish(context)
 
     print(f"Open Meshcat: {meshcat.web_url()}")
