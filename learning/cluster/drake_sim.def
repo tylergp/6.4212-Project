@@ -1,0 +1,15 @@
+# Apptainer image for running the Drake simulation (collection, checkpoint
+# selection, evaluation) on ORCD Engaging. Engaging's glibc (2.28) is older
+# than Drake's Linux wheels require (2.34); this Debian 12 image provides
+# glibc 2.36 and Python 3.13. The project's packages are installed by uv into
+# .venv-sim in the repository checkout (learning/cluster/setup_sim_engaging.sh),
+# not into the image. GPUs are passed through with `apptainer exec --nv`.
+Bootstrap: docker
+From: python:3.13-slim-bookworm
+
+%post
+    apt-get update
+    apt-get install -y --no-install-recommends \
+        libx11-6 libxext6 libsm6 libxt6 libxrender1 libglib2.0-0 \
+        libgl1 libegl1 libgomp1 ca-certificates
+    rm -rf /var/lib/apt/lists/*

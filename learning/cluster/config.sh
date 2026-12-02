@@ -17,6 +17,11 @@ ENGAGING_REPO="${ENGAGING_REPO:-$ENGAGING_SCRATCH/6.4212-Project}"
 # Where datasets and checkpoints live on Engaging.
 ENGAGING_DATA="${ENGAGING_DATA:-$ENGAGING_SCRATCH/bc_data}"
 ENGAGING_RUNS="${ENGAGING_RUNS:-$ENGAGING_SCRATCH/bc_runs}"
+# Simulation jobs (Drake in Apptainer): evaluation results, collected
+# demonstrations, and the container image.
+ENGAGING_EVAL="${ENGAGING_EVAL:-$ENGAGING_SCRATCH/bc_eval}"
+ENGAGING_DEMOS="${ENGAGING_DEMOS:-$ENGAGING_SCRATCH/bc_demos}"
+ENGAGING_SIF="${ENGAGING_SIF:-$ENGAGING_SCRATCH/containers/drake_sim.sif}"
 
 check_config() {
     if [[ "$ENGAGING_USER$ENGAGING_SCRATCH" == *TODO* ]]; then

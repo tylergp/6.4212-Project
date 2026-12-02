@@ -65,3 +65,49 @@ laptop: Engaging's glibc (2.28) is older than Drake's Linux wheels require
 The state-based policy is small: a few hundred epochs on about 200 demonstrations
 also train on a laptop CPU or Apple GPU (`--device mps`). Engaging is mainly useful for
 running many configurations in parallel and for the image-based extension.
+
+## Simulation jobs on Engaging (selection, evaluation, DAgger collection)
+
+Drake's Linux wheels need glibc 2.34, and Engaging has 2.28. Simulation jobs
+therefore run inside an Apptainer image (Debian 12, `drake_sim.def`), with the
+project installed by uv from the same `uv.lock` into `.venv-sim`. The Drake
+physics runs on CPU workers (one process each). The policy runs on one L40S,
+shared by the workers.
+
+One-time setup, on a login node in the checkout, after `setup_engaging.sh`:
+
+```bash
+bash learning/cluster/setup_sim_engaging.sh
+```
+
+It builds the image (a few minutes), installs the environment, and prints
+`pydrake OK; force task env built; ...`. If it reports that Apptainer is
+missing, check `module avail apptainer`.
+
+All three jobs take their settings as environment variables. Pass them with
+`env VAR=... sbatch ...`, which also works for values containing spaces.
+`TIMEOUT` overrides the episode time limit, in seconds; it is for
+diagnostics only.
+
+```bash
+# Checkpoint selection -> selection_<TAG>.json/.csv and policy_selected_<TAG>.pt in the run directory
+env RUN_NAME=force_flow_v4 ENSEMBLE=1 TAG=ens sbatch learning/cluster/select_checkpoint.slurm
+
+# Paired evaluation + analysis -> $ENGAGING_SCRATCH/bc_eval/<OUT_NAME>*
+env TASK=force OUT_NAME=force_v4 ENSEMBLE=1 \
+    TRIALS="force_in_distribution force_out_of_distribution force_reference" \
+    POLICIES="flow=force_flow_v4/policy_selected_ens.pt dp=force_dp_v4/policy_selected_ens.pt" \
+    sbatch learning/cluster/run_trials.slurm
+
+# DAgger (or plain) collection -> $ENGAGING_SCRATCH/bc_demos/<task>_demos/run_*
+env TASK=force EPISODES=200 SEED=24000 ENSEMBLE=1 \
+    DAGGER_POLICY=force_flow_v3/policy_selected_ens.pt sbatch learning/cluster/collect_demos.slurm
+```
+
+Policy paths are relative to `$ENGAGING_RUNS` (`bc_runs/`). Back on the laptop:
+
+```bash
+bash learning/cluster/sync.sh pull-run force_flow_v4     # run dir, incl. selection files
+bash learning/cluster/sync.sh pull-eval force_v4         # CSV, JSON, analysis, plots -> results/eval/
+bash learning/cluster/sync.sh pull-demos force           # Engaging-collected runs -> data/force_demos/
+```

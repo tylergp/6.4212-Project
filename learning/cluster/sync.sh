@@ -5,6 +5,9 @@
 #     bash learning/cluster/sync.sh pull-run flow_matching_123456
 #     bash learning/cluster/sync.sh pull-runs        # every run directory
 #     bash learning/cluster/sync.sh list-runs        # what exists on Engaging
+#     bash learning/cluster/sync.sh pull-eval force_v4  # evaluation CSV/plots -> results/eval/
+#     bash learning/cluster/sync.sh list-evals
+#     bash learning/cluster/sync.sh pull-demos force    # Engaging-collected runs -> data/force_demos/
 #
 # Code goes to Engaging through git (clone/pull the repository there), so
 # only generated files are copied here. Checkpoints land in results/checkpoints/.
@@ -44,8 +47,26 @@ case "${1:-}" in
             printf '%-28s %s\n' \"\${d%/}\" \"\$(ls \"\$d\" | grep -c '\\.pt\$') checkpoints, \$(tail -n 1 \"\$d/train_log.csv\" 2>/dev/null | cut -d, -f1) epochs logged\";
         done"
         ;;
+    pull-eval)
+        name="${2:?usage: sync.sh pull-eval <OUT_NAME>}"
+        mkdir -p results/eval
+        rsync -avz --progress --include "${name}.*" --include "${name}_*" --exclude '*' \
+            "$REMOTE:$ENGAGING_EVAL/" results/eval/
+        ls results/eval/"${name}"* >/dev/null 2>&1 || {
+            echo "No evaluation '$name' on Engaging; see: bash learning/cluster/sync.sh list-evals" >&2
+            exit 1
+        }
+        ;;
+    list-evals)
+        ssh "$REMOTE" "cd '$ENGAGING_EVAL' 2>/dev/null && ls -1 *.csv 2>/dev/null | sed 's/\.csv\$//'"
+        ;;
+    pull-demos)
+        task="${2:?usage: sync.sh pull-demos <task: force | alignment | base>}"
+        mkdir -p "data/${task}_demos"
+        rsync -avz --progress "$REMOTE:$ENGAGING_DEMOS/${task}_demos/" "data/${task}_demos/"
+        ;;
     *)
-        sed -n '2,11p' "$0"
+        sed -n '2,15p' "$0"
         exit 1
         ;;
 esac

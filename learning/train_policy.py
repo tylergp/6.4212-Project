@@ -12,8 +12,8 @@ Example, from the repository root:
            obs tip_pose_in_socket + tip_velocity + contact_wrench
     force  200 Hz recording, stride 10 (20 Hz policy), as many epochs as give
            --target_steps (default 70k) gradient steps, obs tip_pose_in_estimate
-           + command_in_tip + tip_velocity + contact_wrench_mean (biased estimate
-           only), obs_horizon 4
+           + command_in_tip + tip_velocity + contact_wrench (biased estimate
+           only), obs_horizon 2
     alignment  200 Hz recording, stride 10 (20 Hz policy), --target_steps 40k,
            obs tip_pose_in_estimate + command_in_tip + tip_velocity
 
@@ -52,12 +52,12 @@ from learning.features import (
 TASK_DEFAULTS = {
     # epochs, or target_steps: epochs = ceil(target_steps / batches per epoch),
     # so the training budget stays ~constant as the dataset grows.
-    # obs_horizon: observation history; force uses 4 policy steps (0.2 s at
-    # 20 Hz) so contact transients are visible.
+    # obs_horizon: observation history in policy steps. (force_v3 ablation: a
+    # 4-step history with the averaged wrench did no better than 2 steps.)
     "base": {"stride": 5, "epochs": 300, "obs_horizon": 2},
-    "force": {"stride": 10, "target_steps": 70000, "obs_horizon": 4},
+    "force": {"stride": 10, "target_steps": 70000, "obs_horizon": 2},
     "alignment": {"stride": 10, "target_steps": 40000, "obs_horizon": 2},
-    "alignment_insertion": {"stride": 10, "target_steps": 70000, "obs_horizon": 4},
+    "alignment_insertion": {"stride": 10, "target_steps": 70000, "obs_horizon": 2},
 }
 from learning.models import POLICY_TYPES, BCPolicy
 
@@ -74,7 +74,7 @@ def parse_args(argv=None):
                    help="Downsampling of the recording (default: base 5 -> 10 Hz "
                         "from 50 Hz; force 10 -> 20 Hz from 200 Hz).")
     p.add_argument("--obs_horizon", type=int, default=None,
-                   help="Observation history in policy steps (default: force 4, else 2).")
+                   help="Observation history in policy steps (default 2).")
     p.add_argument("--pred_horizon", type=int, default=16)
     p.add_argument("--action_horizon", type=int, default=8,
                    help="Steps executed before replanning (stored for deployment).")

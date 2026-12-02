@@ -6,8 +6,8 @@
 #     sbatch --export=ALL,DATASET_NAME=base_v2,POLICY_TYPE=mlp,RUN_NAME=base_mlp_v2 learning/cluster/train_bc.slurm
 #
 # The stride (policy rate), epochs, observation history and features default
-# by the dataset's task (force: 20 Hz, 70k gradient steps, 4-step history with
-# the step-averaged wrench); set STRIDE / EPOCHS / OBS_HORIZON / EXTRA_ARGS to
+# by the dataset's task (force: 20 Hz, 70k gradient steps, 2-step history,
+# raw contact wrench); set STRIDE / EPOCHS / OBS_HORIZON / EXTRA_ARGS to
 # override. Training uses one GPU.
 #
 # TODO: set the partition (and GPU type if your partition names types).

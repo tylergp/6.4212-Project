@@ -86,9 +86,11 @@ DEFAULT_OBS_KEYS = ("tip_pose_in_socket", "tip_velocity", "contact_wrench")
 # (never the true socket pose), the command offset, tip twist and wrench.
 TASK_OBS_KEYS = {
     "base": DEFAULT_OBS_KEYS,
-    # Force: the wrench averaged over each policy step instead of one raw sample.
-    "force": ("tip_pose_in_estimate", "command_in_tip", "tip_velocity",
-              "contact_wrench_mean"),
+    # Force: raw contact wrench. The step-averaged variant (contact_wrench_mean
+    # with a 4-step history) was tried on force_v3 and did no better on
+    # validation (50% vs 55% at 30 s, 20 starts), so the simpler input is the
+    # default; pass --obs_keys ... contact_wrench_mean --obs_horizon 4 to use it.
+    "force": ("tip_pose_in_estimate", "command_in_tip", "tip_velocity", "contact_wrench"),
     # Alignment (free space, no contact): pose relative to the estimate, the
     # command in force, and the tip twist.
     "alignment": ("tip_pose_in_estimate", "command_in_tip", "tip_velocity"),
