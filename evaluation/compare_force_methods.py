@@ -105,8 +105,21 @@ def main():
             "material", "coulomb_friction") for g in ids]
         friction[name] = {"collision_count": len(ids), "coefficients": sorted(set(
             (v.static_friction(), v.dynamic_friction()) for v in values))}
-    if meshcat:
-        meshcat.SetCameraPose([0.70, -0.22, 0.16], [0.55, 0, 0.025])
+
+    # if meshcat:
+    #     meshcat.SetCameraPose([0.70, -0.22, 0.16], [0.55, 0, 0.025])
+    if meshcat is not None:
+        camera = meshcat.PerspectiveCamera()
+        camera.near = 0.0001
+        camera.far = 10.0
+        camera.fov = 45.0
+        meshcat.SetCamera(camera)
+
+        meshcat.SetCameraPose(
+            [0.580, -0.040, 0.075],  # Close, above and beside the peg
+            [0.550,  0.000, 0.025],  # Look downward into the hole
+        )
+
     if args.watch:
         print(f"Open MeshCat: {meshcat.web_url()}", flush=True)
         input("Press Enter to start. ")
