@@ -11,6 +11,14 @@ using the key names of the recorded .npz files / env.observe():
     joint_positions (T,7), joint_velocities (T,7).
 previous_command_pose is the command in force when the observation is taken
 (env.observe()["command_pose"]); it is not the action label.
+
+contact_wrench_mean is the contact wrench averaged over the control steps of
+the current policy step: the `stride` most recent samples, ending at the
+observation. learning/dataset.py computes it from the recording before
+downsampling, and policy_runtime.ChunkExecutor from the samples it has seen,
+with the same window. In contact the raw 200 Hz wrench chatters, so a single
+sample every 50 ms is mostly noise; the classical controller itself low-passes
+the wrench (10 ms) at 200 Hz.
 """
 
 import numpy as np
@@ -44,6 +52,7 @@ FEATURES = {
     "socket_pose_world": (9, lambda r: pose_to_vec9(r["socket_pose"])),
     "tip_velocity": (6, lambda r: np.asarray(r["tip_velocity"], dtype=float)),
     "contact_wrench": (6, lambda r: np.asarray(r["contact_wrench"], dtype=float)),
+    "contact_wrench_mean": (6, lambda r: np.asarray(r["contact_wrench_mean"], dtype=float)),
     "joint_positions": (7, lambda r: np.asarray(r["joint_positions"], dtype=float)),
     "joint_velocities": (7, lambda r: np.asarray(r["joint_velocities"], dtype=float)),
 }
@@ -63,6 +72,7 @@ FEATURE_MIN_SCALE = {
     "socket_pose_world": _POSE_FLOOR,
     "tip_velocity": [1e-2] * 3 + [1e-3] * 3,    # rad/s, m/s
     "contact_wrench": [1e-2] * 3 + [1.0] * 3,   # N m, N
+    "contact_wrench_mean": [1e-2] * 3 + [1.0] * 3,
     "joint_positions": [1e-2] * 7,              # rad
     "joint_velocities": [1e-2] * 7,             # rad/s
 }
@@ -76,7 +86,9 @@ DEFAULT_OBS_KEYS = ("tip_pose_in_socket", "tip_velocity", "contact_wrench")
 # (never the true socket pose), the command offset, tip twist and wrench.
 TASK_OBS_KEYS = {
     "base": DEFAULT_OBS_KEYS,
-    "force": ("tip_pose_in_estimate", "command_in_tip", "tip_velocity", "contact_wrench"),
+    # Force: the wrench averaged over each policy step instead of one raw sample.
+    "force": ("tip_pose_in_estimate", "command_in_tip", "tip_velocity",
+              "contact_wrench_mean"),
     # Alignment (free space, no contact): pose relative to the estimate, the
     # command in force, and the tip twist.
     "alignment": ("tip_pose_in_estimate", "command_in_tip", "tip_velocity"),
@@ -122,7 +134,7 @@ def compute_features(record, keys=DEFAULT_OBS_KEYS):
 def single_step_record(obs):
     """Wrap one env.observe() dict as a T=1 record (same keys as the dataset)."""
     keys = ("tip_pose", "socket_pose", "tip_velocity", "contact_wrench",
-            "joint_positions", "joint_velocities")
+            "contact_wrench_mean", "joint_positions", "joint_velocities")
     record = {k: np.asarray(obs[k], dtype=float)[None] for k in keys if k in obs}
     estimate = obs.get("socket_estimate_pose", obs.get("socket_pose"))
     if estimate is not None:

@@ -20,7 +20,7 @@ learned policies in Drake. The observation, action and timing conventions are in
 
 | Task | Expert | Recording | Policy (default) | Success |
 | --- | --- | --- | --- | --- |
-| `force` | Cameron's `ContactInsertionController` (anisotropic damping), told a **biased** socket estimate | 200 Hz | 20 Hz (`--stride 10`), 150 epochs; obs `tip_pose_in_estimate`, `command_in_tip`, `tip_velocity`, `contact_wrench` | first table contact (30 s, 30 N abort) |
+| `force` | Cameron's `ContactInsertionController` (anisotropic damping), told a **biased** socket estimate | 200 Hz | 20 Hz (`--stride 10`), 70k gradient steps, 4-step history; obs `tip_pose_in_estimate`, `command_in_tip`, `tip_velocity`, `contact_wrench_mean` (wrench averaged over each 50 ms policy step) | first table contact (30 s, 30 N abort) |
 | `alignment` | Daniel's `ClassicalAlignmentExpert`: from 20–30 mm away and 3–10° tilt to upright over the **estimated** entrance at 10 mm height | 200 Hz | 20 Hz (`--stride 10`), 40k gradient steps; obs `tip_pose_in_estimate`, `command_in_tip`, `tip_velocity` | settled within 0.05 mm / 0.25° of the hover target for 0.2 s (15 s limit) |
 | `base` | `ClassicalInsertionExpert`, centered | 50 Hz | 10 Hz (`--stride 5`), 300 epochs; obs `tip_pose_in_socket`, `tip_velocity`, `contact_wrench` | settled at depth |
 

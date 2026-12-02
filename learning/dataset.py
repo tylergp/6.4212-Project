@@ -138,9 +138,24 @@ def episode_slices(episode_ends):
     return [slice(int(a), int(b)) for a, b in zip(starts, episode_ends)]
 
 
+def trailing_mean(values, window):
+    """Mean of the last `window` rows ending at each row (fewer at the start)."""
+    values = np.asarray(values, dtype=float)
+    csum = np.concatenate([np.zeros((1,) + values.shape[1:]), np.cumsum(values, axis=0)])
+    end = np.arange(1, len(values) + 1)
+    start = np.maximum(0, end - window)
+    counts = (end - start).reshape((-1,) + (1,) * (values.ndim - 1))
+    return (csum[end] - csum[start]) / counts
+
+
 def episode_windows(record, obs_keys, obs_horizon, pred_horizon, stride):
     """All windows of one episode. Returns obs (N, Ho, D), actions (N, H, 9)."""
     T = len(record["tip_pose"])
+    if "contact_wrench_mean" in obs_keys:
+        # Averaged over the stride control steps ending at each observation,
+        # exactly as policy_runtime.ChunkExecutor does at run time.
+        record = dict(record)
+        record["contact_wrench_mean"] = trailing_mean(record["contact_wrench"], stride)
     coarse = np.arange(0, T, stride)
     n = len(coarse)
     features = compute_features({k: v[coarse] for k, v in record.items()}, obs_keys)

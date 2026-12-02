@@ -71,6 +71,8 @@ class ChunkExecutor:
 
     def reset(self):
         self.history = deque(maxlen=self.obs_horizon)
+        # Wrench samples of the current policy step, for contact_wrench_mean.
+        self.wrench_window = deque(maxlen=self.stride)
         self.queue = deque()
         self.step_count = 0
         self.segment = None  # (start pose, end pose)
@@ -95,7 +97,11 @@ class ChunkExecutor:
 
     def act(self, obs):
         substep = self.step_count % self.stride
+        if "contact_wrench" in obs:
+            self.wrench_window.append(np.asarray(obs["contact_wrench"], dtype=float))
         if substep == 0:
+            if self.wrench_window:
+                obs = dict(obs, contact_wrench_mean=np.mean(self.wrench_window, axis=0))
             features = compute_features(single_step_record(obs), self.obs_keys)[0]
             if not self.history:
                 self.history.extend([features] * self.obs_horizon)

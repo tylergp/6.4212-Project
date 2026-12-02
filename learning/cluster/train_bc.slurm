@@ -5,9 +5,10 @@
 #     sbatch --export=ALL,DATASET_NAME=force_v1,POLICY_TYPE=flow_matching,RUN_NAME=force_flow_v1 learning/cluster/train_bc.slurm
 #     sbatch --export=ALL,DATASET_NAME=base_v2,POLICY_TYPE=mlp,RUN_NAME=base_mlp_v2 learning/cluster/train_bc.slurm
 #
-# The stride (policy rate), epochs and observation features default by the
-# dataset's task (force: 20 Hz, 150 epochs; base: 10 Hz, 300 epochs); set
-# STRIDE / EPOCHS / EXTRA_ARGS to override. Training uses one GPU.
+# The stride (policy rate), epochs, observation history and features default
+# by the dataset's task (force: 20 Hz, 70k gradient steps, 4-step history with
+# the step-averaged wrench); set STRIDE / EPOCHS / OBS_HORIZON / EXTRA_ARGS to
+# override. Training uses one GPU.
 #
 # TODO: set the partition (and GPU type if your partition names types).
 #SBATCH --job-name=peg_in_hole_state_bc
@@ -36,11 +37,11 @@ nvidia-smi || true
 OPTIONAL=()
 [[ -n "${STRIDE:-}" ]] && OPTIONAL+=(--stride "$STRIDE")
 [[ -n "${EPOCHS:-}" ]] && OPTIONAL+=(--epochs "$EPOCHS")
+[[ -n "${OBS_HORIZON:-}" ]] && OPTIONAL+=(--obs_horizon "$OBS_HORIZON")
 
 uv run --no-sync python learning/train_policy.py \
     --dataset_path "$DATASET" \
     --policy_type "$POLICY_TYPE" \
-    --obs_horizon "${OBS_HORIZON:-2}" \
     --pred_horizon "${PRED_HORIZON:-16}" \
     --action_horizon "${ACTION_HORIZON:-8}" \
     --batch_size "${BATCH_SIZE:-256}" \
