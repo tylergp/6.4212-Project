@@ -42,6 +42,15 @@ try_build() {  # try_build <output> <source> <build options...>
     return 1
 }
 DEF=learning/cluster/drake_sim.def
+# Images built before drake_sim.def linked /usr/bin/python3 make Drake's
+# model download fail ("sh: 1: /usr/bin/python3: not found"); rebuild those.
+if [[ -f "$ENGAGING_SIF" || -d "$ENGAGING_SANDBOX" ]]; then
+    sim_image
+    if ! "$APPTAINER" exec "$SIM_IMAGE" test -e /usr/bin/python3; then
+        echo "$SIM_IMAGE has no /usr/bin/python3 (needed by Drake's downloader); rebuilding it."
+        rm -rf "$ENGAGING_SIF" "$ENGAGING_SANDBOX"
+    fi
+fi
 FULL_IMAGE=docker://python:3.13-bookworm
 if [[ ! -f "$ENGAGING_SIF" && ! -d "$ENGAGING_SANDBOX" ]]; then
     echo "Building the simulation image (a few minutes)"
@@ -55,6 +64,8 @@ if [[ ! -f "$ENGAGING_SIF" && ! -d "$ENGAGING_SANDBOX" ]]; then
 fi
 sim_image
 echo "Using simulation image $SIM_IMAGE"
+"$APPTAINER" exec "$SIM_IMAGE" test -e /usr/bin/python3 ||
+    echo "WARNING: $SIM_IMAGE has no /usr/bin/python3; Drake cannot download drake_models." >&2
 
 echo "Installing the project into $SIM_VENV"
 "$APPTAINER" exec --bind "$ENGAGING_SCRATCH" "$SIM_IMAGE" \
@@ -62,10 +73,15 @@ echo "Installing the project into $SIM_VENV"
         UV_PYTHON_DOWNLOADS=never \
     "$(command -v uv)" sync --frozen --group train --group eval --python /usr/local/bin/python3.13
 
+# Building the environments also downloads Drake's model package once into
+# $ENGAGING_SCRATCH/.cache/drake on the login node, so jobs on compute nodes find it cached
+# instead of each worker downloading it.
 sim_python - <<'PY'
 import pydrake, torch
 from controllers.force_task import ForceTaskEnv
+from controllers.alignment_task import AlignmentTaskEnv
 env = ForceTaskEnv()
+AlignmentTaskEnv()
 print("pydrake OK; force task env built; torch", torch.__version__,
       "| CUDA build", torch.version.cuda, "| GPU visible here:", torch.cuda.is_available())
 PY

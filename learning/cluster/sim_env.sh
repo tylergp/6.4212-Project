@@ -33,7 +33,7 @@ sim_image() {
 sim_python() {
     sim_image || return 1
     "$APPTAINER" exec --nv --bind "$ENGAGING_SCRATCH" "$SIM_IMAGE" \
-        env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+        env XDG_CACHE_HOME="$ENGAGING_SCRATCH/.cache" OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
             PYTHONUNBUFFERED=1 MPLBACKEND=Agg \
         "$SIM_VENV/bin/python" "$@"
 }

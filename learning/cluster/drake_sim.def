@@ -13,3 +13,6 @@ From: python:3.13-slim-bookworm
         libx11-6 libxext6 libsm6 libxt6 libxrender1 libglib2.0-0 \
         libgl1 libegl1 libgomp1 ca-certificates
     rm -rf /var/lib/apt/lists/*
+    # Drake downloads its model packages (drake_models) with a helper it runs
+    # as /usr/bin/python3; this image's Python lives in /usr/local/bin.
+    ln -sf /usr/local/bin/python3 /usr/bin/python3
