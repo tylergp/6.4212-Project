@@ -84,6 +84,13 @@ It builds the image (a few minutes), installs the environment, and prints
 `pydrake OK; force task env built; ...`. If it reports that Apptainer is
 missing, check `module avail apptainer`.
 
+If the image build stops with `mksquashfs ... FATAL ERROR: Failed to create
+thread`, the login node's per-user thread limit was hit while packing the
+image. The script limits mksquashfs to 4 threads (`SQUASH_PROCS=2 bash ...`
+for fewer) and otherwise falls back to an unpacked sandbox directory
+(`containers/drake_sim_sandbox`), which the jobs use automatically. To start
+over, delete `containers/drake_sim.sif` and `containers/drake_sim_sandbox`.
+
 All three jobs take their settings as environment variables. Pass them with
 `env VAR=... sbatch ...`, which also works for values containing spaces.
 `TIMEOUT` overrides the episode time limit, in seconds; it is for

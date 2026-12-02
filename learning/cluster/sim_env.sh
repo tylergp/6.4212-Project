@@ -17,8 +17,22 @@ find_apptainer() {
 }
 
 # Run the project's Python (Drake + PyTorch) inside the image, with the GPU.
+# Picks the image built by setup_sim_engaging.sh: the .sif file, or the
+# sandbox directory when the .sif could not be built.
+sim_image() {
+    if [[ -f "$ENGAGING_SIF" ]]; then
+        SIM_IMAGE="$ENGAGING_SIF"
+    elif [[ -d "$ENGAGING_SANDBOX" ]]; then
+        SIM_IMAGE="$ENGAGING_SANDBOX"
+    else
+        echo "No simulation image at $ENGAGING_SIF or $ENGAGING_SANDBOX." \
+             "Run learning/cluster/setup_sim_engaging.sh first." >&2
+        return 1
+    fi
+}
 sim_python() {
-    "$APPTAINER" exec --nv --bind "$ENGAGING_SCRATCH" "$ENGAGING_SIF" \
+    sim_image || return 1
+    "$APPTAINER" exec --nv --bind "$ENGAGING_SCRATCH" "$SIM_IMAGE" \
         env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
             PYTHONUNBUFFERED=1 MPLBACKEND=Agg \
         "$SIM_VENV/bin/python" "$@"

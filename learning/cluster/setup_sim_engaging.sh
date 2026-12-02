@@ -5,7 +5,8 @@
 #     bash learning/cluster/setup_sim_engaging.sh
 #
 # 1. Builds the Apptainer image learning/cluster/drake_sim.def (Debian 12,
-#    glibc 2.36, Python 3.13) into $ENGAGING_SCRATCH/containers/.
+#    glibc 2.36, Python 3.13) into $ENGAGING_SCRATCH/containers/ (a .sif
+#    file, or a sandbox directory if the .sif cannot be built).
 # 2. Inside it, installs the project with uv (Drake, manipulation, PyTorch,
 #    eval tools) into .venv-sim, from the same uv.lock as your laptop.
 # 3. Checks that pydrake, the force task and PyTorch import.
@@ -23,16 +24,40 @@ export APPTAINER_TMPDIR="$ENGAGING_SCRATCH/.cache/apptainer-tmp"
 mkdir -p "$APPTAINER_CACHEDIR" "$APPTAINER_TMPDIR" "$(dirname "$ENGAGING_SIF")" \
     "$ENGAGING_EVAL" "$ENGAGING_DEMOS"
 
-if [[ ! -f "$ENGAGING_SIF" ]]; then
-    echo "Building $ENGAGING_SIF (a few minutes)"
-    if ! "$APPTAINER" build --fakeroot "$ENGAGING_SIF" learning/cluster/drake_sim.def; then
-        echo "Fakeroot builds are not available; using the full python:3.13-bookworm image."
-        "$APPTAINER" build "$ENGAGING_SIF" docker://python:3.13-bookworm
-    fi
+# mksquashfs starts one thread per CPU by default. Login nodes cap the number
+# of threads/processes per user, which makes it fail with "Failed to create
+# thread", so limit it (override with SQUASH_PROCS=...). If a .sif still cannot
+# be built, fall back to an unpacked sandbox directory, which needs no squashfs.
+SQUASH_PROCS="${SQUASH_PROCS:-4}"
+SQUASH_ARGS=()
+if "$APPTAINER" build --help 2>&1 | grep -q -- '--mksquashfs-args'; then
+    SQUASH_ARGS=(--mksquashfs-args "-processors $SQUASH_PROCS")
 fi
+try_build() {  # try_build <output> <source> <build options...>
+    local out="$1" src="$2"; shift 2
+    rm -rf "$out"
+    echo ">> $APPTAINER build $* $out $src"
+    "$APPTAINER" build "$@" "$out" "$src" && return 0
+    rm -rf "$out"
+    return 1
+}
+DEF=learning/cluster/drake_sim.def
+FULL_IMAGE=docker://python:3.13-bookworm
+if [[ ! -f "$ENGAGING_SIF" && ! -d "$ENGAGING_SANDBOX" ]]; then
+    echo "Building the simulation image (a few minutes)"
+    try_build "$ENGAGING_SIF" "$DEF" --fakeroot ${SQUASH_ARGS[@]+"${SQUASH_ARGS[@]}"} ||
+    { echo "Could not build a .sif from $DEF; trying a sandbox directory."
+      try_build "$ENGAGING_SANDBOX" "$DEF" --fakeroot --sandbox; } ||
+    { echo "Fakeroot builds failed; trying the full python:3.13-bookworm image (no %post needed)."
+      try_build "$ENGAGING_SIF" "$FULL_IMAGE" ${SQUASH_ARGS[@]+"${SQUASH_ARGS[@]}"} ||
+      try_build "$ENGAGING_SANDBOX" "$FULL_IMAGE" --sandbox; } ||
+    { echo "All image builds failed. See learning/cluster/README.md (Simulation jobs)." >&2; exit 1; }
+fi
+sim_image
+echo "Using simulation image $SIM_IMAGE"
 
 echo "Installing the project into $SIM_VENV"
-"$APPTAINER" exec --bind "$ENGAGING_SCRATCH" "$ENGAGING_SIF" \
+"$APPTAINER" exec --bind "$ENGAGING_SCRATCH" "$SIM_IMAGE" \
     env UV_CACHE_DIR="$ENGAGING_SCRATCH/.cache/uv" UV_PROJECT_ENVIRONMENT="$SIM_VENV" \
         UV_PYTHON_DOWNLOADS=never \
     "$(command -v uv)" sync --frozen --group train --group eval --python /usr/local/bin/python3.13

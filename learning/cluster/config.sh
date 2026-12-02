@@ -22,6 +22,9 @@ ENGAGING_RUNS="${ENGAGING_RUNS:-$ENGAGING_SCRATCH/bc_runs}"
 ENGAGING_EVAL="${ENGAGING_EVAL:-$ENGAGING_SCRATCH/bc_eval}"
 ENGAGING_DEMOS="${ENGAGING_DEMOS:-$ENGAGING_SCRATCH/bc_demos}"
 ENGAGING_SIF="${ENGAGING_SIF:-$ENGAGING_SCRATCH/containers/drake_sim.sif}"
+# Unpacked image directory, used instead of the .sif when the login node
+# cannot build squashfs images (see setup_sim_engaging.sh).
+ENGAGING_SANDBOX="${ENGAGING_SANDBOX:-$ENGAGING_SCRATCH/containers/drake_sim_sandbox}"
 
 check_config() {
     if [[ "$ENGAGING_USER$ENGAGING_SCRATCH" == *TODO* ]]; then
