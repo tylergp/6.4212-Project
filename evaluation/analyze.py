@@ -29,7 +29,8 @@ def read_rows(path):
     for r in rows:
         r["success"] = r["success"] in ("True", "true", "1")
         for k in ("completion_time", "peak_force", "end_time", "final_depth",
-                  "final_lateral_error", "start_gap", "peak_insertion_force"):
+                  "final_lateral_error", "start_gap", "peak_insertion_force",
+                  "final_alignment_error_mm", "final_rotation_error_deg"):
             value = r.get(k, "")
             r[k] = float(value) if value not in ("", "nan", None) else float("nan")
     return rows
@@ -91,6 +92,12 @@ def compare(rows, method, baseline):
              if np.isfinite(r["peak_insertion_force"]) and np.isfinite(s["peak_insertion_force"])]),
         "completion_time_s": paired_tests([x["completion_time"] for x, _ in both],
                                           [y["completion_time"] for _, y in both]),
+        # Alignment task: final error to the estimated hover target, all pairs.
+        **{f"{key}_paired": paired_tests(
+            [r[key] for r, s in zip(a, b) if np.isfinite(r[key]) and np.isfinite(s[key])],
+            [s[key] for r, s in zip(a, b) if np.isfinite(r[key]) and np.isfinite(s[key])])
+           for key in ("final_alignment_error_mm", "final_rotation_error_deg")
+           if any(np.isfinite(r[key]) for r in a)},
         "final_lateral_error_mm_mean": float(np.mean(
             [r["final_lateral_error"] for r in a]) * 1000),
     }
@@ -141,7 +148,11 @@ def main():
                   f"success {c[f'{m}_success_rate']:.0%} vs "
                   f"{c[f'{args.baseline}_success_rate']:.0%}, "
                   f"McNemar p={c['mcnemar_pvalue']:.3g}")
-            for key in ("completion_time_s", "peak_force_N", "peak_insertion_force_N"):
+            for key in ("completion_time_s", "peak_force_N", "peak_insertion_force_N",
+                        "final_alignment_error_mm_paired",
+                        "final_rotation_error_deg_paired"):
+                if key not in c:
+                    continue
                 t = c[key]
                 print(f"   {key}: mean diff {t['mean_diff']:+.4g} over {t['n']} pairs, "
                       f"paired t p={t['t_pvalue']:.3g}, permutation p={t['perm_pvalue']:.3g}")

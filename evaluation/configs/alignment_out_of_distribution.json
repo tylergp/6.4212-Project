@@ -1,0 +1,970 @@
+{
+  "name": "alignment_out_of_distribution",
+  "task": "alignment",
+  "seed": 6100,
+  "offset_range_m": [
+    0.01,
+    0.02
+  ],
+  "tilt_range_deg": [
+    10.0,
+    15.0
+  ],
+  "target_error_range_m": [
+    0.0006,
+    0.001
+  ],
+  "height_m": 0.01,
+  "trials": [
+    {
+      "trial_id": "alignment_out_of_distribution_000",
+      "split": "alignment_out_of_distribution",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        0.001287591472416646,
+        -0.010885076857628578
+      ],
+      "rotation_offset": [
+        0.18541231589858936,
+        -0.11491356259666172,
+        0.0
+      ],
+      "target_offset": [
+        -0.00029682562332215297,
+        -0.0008194555488860209
+      ]
+    },
+    {
+      "trial_id": "alignment_out_of_distribution_001",
+      "split": "alignment_out_of_distribution",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        0.0055303578253912255,
+        -0.008416657030700138
+      ],
+      "rotation_offset": [
+        -0.18961545040593947,
+        -0.1085383247475864,
+        0.0
+      ],
+      "target_offset": [
+        0.00040499092759667095,
+        -0.000806407254153115
+      ]
+    },
+    {
+      "trial_id": "alignment_out_of_distribution_002",
+      "split": "alignment_out_of_distribution",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        0.008475968526363281,
+        0.016828722217576485
+      ],
+      "rotation_offset": [
+        -0.08408180403745433,
+        -0.24476065379253598,
+        0.0
+      ],
+      "target_offset": [
+        -0.0004098912233143899,
+        -0.0006031518511375738
+      ]
+    },
+    {
+      "trial_id": "alignment_out_of_distribution_003",
+      "split": "alignment_out_of_distribution",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        0.0013474708650092033,
+        0.016707373083568424
+      ],
+      "rotation_offset": [
+        0.20964350928432626,
+        0.09217963969146517,
+        0.0
+      ],
+      "target_offset": [
+        -0.0008106318233537402,
+        -0.00043347781376344485
+      ]
+    },
+    {
+      "trial_id": "alignment_out_of_distribution_004",
+      "split": "alignment_out_of_distribution",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        0.00854354423104621,
+        0.010265995336016038
+      ],
+      "rotation_offset": [
+        0.05199262733316468,
+        -0.22328927630284293,
+        0.0
+      ],
+      "target_offset": [
+        -0.00027685852924818114,
+        0.000946000680310875
+      ]
+    },
+    {
+      "trial_id": "alignment_out_of_distribution_005",
+      "split": "alignment_out_of_distribution",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        0.0037321549700860025,
+        0.017985123859073818
+      ],
+      "rotation_offset": [
+        0.20368048425773383,
+        -0.0077175826902848585,
+        0.0
+      ],
+      "target_offset": [
+        0.0002741738902350054,
+        -0.0008404113074803247
+      ]
+    },
+    {
+      "trial_id": "alignment_out_of_distribution_006",
+      "split": "alignment_out_of_distribution",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        -0.009337010211799472,
+        0.0043327677996787455
+      ],
+      "rotation_offset": [
+        -0.20255810180311026,
+        -0.11560582232674911,
+        0.0
+      ],
+      "target_offset": [
+        0.000526532978577142,
+        -0.0006828711216982028
+      ]
+    },
+    {
+      "trial_id": "alignment_out_of_distribution_007",
+      "split": "alignment_out_of_distribution",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        -0.007863487579424417,
+        0.010660687256334189
+      ],
+      "rotation_offset": [
+        0.0024511697390238213,
+        -0.24044170368504367,
+        0.0
+      ],
+      "target_offset": [
+        0.0007380584496581881,
+        0.0003202825428166842
+      ]
+    },
+    {
+      "trial_id": "alignment_out_of_distribution_008",
+      "split": "alignment_out_of_distribution",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        0.001443159691767564,
+        0.016716795704189262
+      ],
+      "rotation_offset": [
+        -0.15087047666286602,
+        -0.1838809228494818,
+        0.0
+      ],
+      "target_offset": [
+        0.0007956719832899813,
+        0.00047232082544902595
+      ]
+    },
+    {
+      "trial_id": "alignment_out_of_distribution_009",
+      "split": "alignment_out_of_distribution",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        -0.01217733473666695,
+        -0.0024910925609597494
+      ],
+      "rotation_offset": [
+        0.20962667220737757,
+        0.012022442482376933,
+        0.0
+      ],
+      "target_offset": [
+        -0.0006202927993749209,
+        -0.00019577495697401022
+      ]
+    },
+    {
+      "trial_id": "alignment_out_of_distribution_010",
+      "split": "alignment_out_of_distribution",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        0.008910724992065496,
+        -0.012642034473816574
+      ],
+      "rotation_offset": [
+        0.22997425181190542,
+        0.09169112487376127,
+        0.0
+      ],
+      "target_offset": [
+        -0.00010337655795313626,
+        -0.000621680618239587
+      ]
+    },
+    {
+      "trial_id": "alignment_out_of_distribution_011",
+      "split": "alignment_out_of_distribution",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        -0.0011599815652353802,
+        0.013134813928868123
+      ],
+      "rotation_offset": [
+        -0.16639416285989028,
+        -0.07407750641845633,
+        0.0
+      ],
+      "target_offset": [
+        0.0008836606446269548,
+        0.0002584226838552322
+      ]
+    },
+    {
+      "trial_id": "alignment_out_of_distribution_012",
+      "split": "alignment_out_of_distribution",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        0.0032985063927743166,
+        0.013195012077633924
+      ],
+      "rotation_offset": [
+        -0.15028749197122843,
+        0.1755977552187268,
+        0.0
+      ],
+      "target_offset": [
+        -0.0005214632322641119,
+        0.0006514243928212562
+      ]
+    },
+    {
+      "trial_id": "alignment_out_of_distribution_013",
+      "split": "alignment_out_of_distribution",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        0.005257565006108286,
+        0.010804159917427765
+      ],
+      "rotation_offset": [
+        -0.036589536178933846,
+        -0.20879624530165225,
+        0.0
+      ],
+      "target_offset": [
+        -0.0008592506944908043,
+        0.00043290387640786463
+      ]
+    },
+    {
+      "trial_id": "alignment_out_of_distribution_014",
+      "split": "alignment_out_of_distribution",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        0.0133793477619646,
+        0.009099040574081904
+      ],
+      "rotation_offset": [
+        -0.17447783614224613,
+        0.1761470068084561,
+        0.0
+      ],
+      "target_offset": [
+        0.00038921552971447844,
+        -0.000710677691206923
+      ]
+    },
+    {
+      "trial_id": "alignment_out_of_distribution_015",
+      "split": "alignment_out_of_distribution",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        -0.011882382875071927,
+        0.006605311922686594
+      ],
+      "rotation_offset": [
+        0.05675940003431207,
+        0.2141846756640436,
+        0.0
+      ],
+      "target_offset": [
+        5.0546261741941116e-05,
+        0.0006777824072224155
+      ]
+    },
+    {
+      "trial_id": "alignment_out_of_distribution_016",
+      "split": "alignment_out_of_distribution",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        -0.011333367334876828,
+        -0.005249792742693153
+      ],
+      "rotation_offset": [
+        0.19787560609238702,
+        0.09804844112257483,
+        0.0
+      ],
+      "target_offset": [
+        0.0009222625329129034,
+        -0.0001826537441004062
+      ]
+    },
+    {
+      "trial_id": "alignment_out_of_distribution_017",
+      "split": "alignment_out_of_distribution",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        0.014675619344649582,
+        0.00590062910791551
+      ],
+      "rotation_offset": [
+        -0.14793415673519186,
+        0.18970452816084346,
+        0.0
+      ],
+      "target_offset": [
+        0.0002686735174885275,
+        -0.0009500255146909869
+      ]
+    },
+    {
+      "trial_id": "alignment_out_of_distribution_018",
+      "split": "alignment_out_of_distribution",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        -0.009733038780415846,
+        0.01329619342768115
+      ],
+      "rotation_offset": [
+        0.12704748789519268,
+        0.20721675059005878,
+        0.0
+      ],
+      "target_offset": [
+        -0.0007225587738939199,
+        0.00014366312312534335
+      ]
+    },
+    {
+      "trial_id": "alignment_out_of_distribution_019",
+      "split": "alignment_out_of_distribution",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        0.018186027348480766,
+        0.002754757124384391
+      ],
+      "rotation_offset": [
+        -0.1468318367755278,
+        -0.1023638252679204,
+        0.0
+      ],
+      "target_offset": [
+        0.0006812589827846133,
+        -0.0004914213187026473
+      ]
+    },
+    {
+      "trial_id": "alignment_out_of_distribution_020",
+      "split": "alignment_out_of_distribution",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        0.007747135663654305,
+        -0.01768331312947092
+      ],
+      "rotation_offset": [
+        -0.23996854300620268,
+        0.07244882178326713,
+        0.0
+      ],
+      "target_offset": [
+        -6.758414929593677e-05,
+        -0.0007036044759817442
+      ]
+    },
+    {
+      "trial_id": "alignment_out_of_distribution_021",
+      "split": "alignment_out_of_distribution",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        0.018982274993309435,
+        -0.0026183349613255833
+      ],
+      "rotation_offset": [
+        -0.13538738540494308,
+        -0.1581052922964073,
+        0.0
+      ],
+      "target_offset": [
+        0.0008676573115564608,
+        0.00032796594374531876
+      ]
+    },
+    {
+      "trial_id": "alignment_out_of_distribution_022",
+      "split": "alignment_out_of_distribution",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        0.006571829894018281,
+        -0.011855274391244912
+      ],
+      "rotation_offset": [
+        0.21770327795165442,
+        0.031006474541078483,
+        0.0
+      ],
+      "target_offset": [
+        0.0007052411275528591,
+        0.0006277279957089864
+      ]
+    },
+    {
+      "trial_id": "alignment_out_of_distribution_023",
+      "split": "alignment_out_of_distribution",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        0.0034024077883695945,
+        0.013948787680897098
+      ],
+      "rotation_offset": [
+        0.03199846094986872,
+        0.22102635756573846,
+        0.0
+      ],
+      "target_offset": [
+        -0.0007376265610932974,
+        -0.00010061391857096711
+      ]
+    },
+    {
+      "trial_id": "alignment_out_of_distribution_024",
+      "split": "alignment_out_of_distribution",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        -0.0068964102917780995,
+        0.00772168923053899
+      ],
+      "rotation_offset": [
+        0.19072980758674077,
+        0.04820175261401153,
+        0.0
+      ],
+      "target_offset": [
+        -0.0003942126502439748,
+        0.0007499453623641331
+      ]
+    },
+    {
+      "trial_id": "alignment_out_of_distribution_025",
+      "split": "alignment_out_of_distribution",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        0.010820863048635542,
+        0.010953947909060943
+      ],
+      "rotation_offset": [
+        0.13875558966314308,
+        0.17668299247549865,
+        0.0
+      ],
+      "target_offset": [
+        -1.926779532965594e-05,
+        0.0007585624317023834
+      ]
+    },
+    {
+      "trial_id": "alignment_out_of_distribution_026",
+      "split": "alignment_out_of_distribution",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        -0.015991472443609614,
+        0.002975567722275593
+      ],
+      "rotation_offset": [
+        0.2048786899588348,
+        -0.06515299397432929,
+        0.0
+      ],
+      "target_offset": [
+        0.0005371250680252323,
+        0.0007533805685228182
+      ]
+    },
+    {
+      "trial_id": "alignment_out_of_distribution_027",
+      "split": "alignment_out_of_distribution",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        -0.005729191912950566,
+        -0.014499809544687704
+      ],
+      "rotation_offset": [
+        -0.2284456162485343,
+        0.11241655119002072,
+        0.0
+      ],
+      "target_offset": [
+        -0.0003074834583600071,
+        0.0009498430762119359
+      ]
+    },
+    {
+      "trial_id": "alignment_out_of_distribution_028",
+      "split": "alignment_out_of_distribution",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        0.012235026846363822,
+        -0.0038539817914820932
+      ],
+      "rotation_offset": [
+        -0.17876007826485743,
+        -0.07272553469793687,
+        0.0
+      ],
+      "target_offset": [
+        -0.00022486916917178196,
+        0.0008989357333683068
+      ]
+    },
+    {
+      "trial_id": "alignment_out_of_distribution_029",
+      "split": "alignment_out_of_distribution",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        -0.013408897190068943,
+        -0.009327078438277221
+      ],
+      "rotation_offset": [
+        0.24845585520208258,
+        -0.08076738003474022,
+        0.0
+      ],
+      "target_offset": [
+        -0.0005822404544896919,
+        -0.0003517471526317976
+      ]
+    },
+    {
+      "trial_id": "alignment_out_of_distribution_030",
+      "split": "alignment_out_of_distribution",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        0.009992484119349193,
+        -0.003461341505018577
+      ],
+      "rotation_offset": [
+        0.19032266085565056,
+        -0.102024105327318,
+        0.0
+      ],
+      "target_offset": [
+        -0.0006935319609762781,
+        -4.6476539291012875e-05
+      ]
+    },
+    {
+      "trial_id": "alignment_out_of_distribution_031",
+      "split": "alignment_out_of_distribution",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        -0.01076340778934963,
+        0.016812352294327624
+      ],
+      "rotation_offset": [
+        -0.17285215384679123,
+        -0.0249240645965074,
+        0.0
+      ],
+      "target_offset": [
+        -0.0006387499806038465,
+        -0.0006933560474656168
+      ]
+    },
+    {
+      "trial_id": "alignment_out_of_distribution_032",
+      "split": "alignment_out_of_distribution",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        -0.01063132421761018,
+        7.038402050272439e-05
+      ],
+      "rotation_offset": [
+        -0.22451944561256879,
+        -0.13014103522606887,
+        0.0
+      ],
+      "target_offset": [
+        -0.0006166415990500086,
+        0.0004946605028862915
+      ]
+    },
+    {
+      "trial_id": "alignment_out_of_distribution_033",
+      "split": "alignment_out_of_distribution",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        -0.01675091685814996,
+        -0.004026513125196904
+      ],
+      "rotation_offset": [
+        -0.24784651098713467,
+        0.020997195212667328,
+        0.0
+      ],
+      "target_offset": [
+        0.00047416604181679,
+        -0.0003861339435257912
+      ]
+    },
+    {
+      "trial_id": "alignment_out_of_distribution_034",
+      "split": "alignment_out_of_distribution",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        0.011287777008263554,
+        0.003838942348268596
+      ],
+      "rotation_offset": [
+        -0.12246455488656786,
+        -0.14180294154305498,
+        0.0
+      ],
+      "target_offset": [
+        -4.513224281985482e-05,
+        0.0007842453674295507
+      ]
+    },
+    {
+      "trial_id": "alignment_out_of_distribution_035",
+      "split": "alignment_out_of_distribution",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        6.464134803095995e-05,
+        0.01194920416367065
+      ],
+      "rotation_offset": [
+        0.16104226496614732,
+        -0.09001520504112334,
+        0.0
+      ],
+      "target_offset": [
+        0.0009389330636266666,
+        0.0001310123902715099
+      ]
+    },
+    {
+      "trial_id": "alignment_out_of_distribution_036",
+      "split": "alignment_out_of_distribution",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        -0.0034529636751677185,
+        -0.019311712127331807
+      ],
+      "rotation_offset": [
+        0.25223263824265846,
+        -0.027602479094003488,
+        0.0
+      ],
+      "target_offset": [
+        -0.000903239855866248,
+        -0.0001366339897152719
+      ]
+    },
+    {
+      "trial_id": "alignment_out_of_distribution_037",
+      "split": "alignment_out_of_distribution",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        -0.006485193661674909,
+        0.013183397597183252
+      ],
+      "rotation_offset": [
+        0.06791765071363036,
+        0.1897210085369194,
+        0.0
+      ],
+      "target_offset": [
+        4.176569576645461e-06,
+        -0.0008524793026855648
+      ]
+    },
+    {
+      "trial_id": "alignment_out_of_distribution_038",
+      "split": "alignment_out_of_distribution",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        0.015023646940496264,
+        -0.0039945390415846785
+      ],
+      "rotation_offset": [
+        0.1363852410257291,
+        -0.16572460000651676,
+        0.0
+      ],
+      "target_offset": [
+        0.00025519175223332824,
+        -0.0008256260632955393
+      ]
+    },
+    {
+      "trial_id": "alignment_out_of_distribution_039",
+      "split": "alignment_out_of_distribution",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        0.00539843601718814,
+        -0.013698658671283325
+      ],
+      "rotation_offset": [
+        -0.24377819321551986,
+        -0.03318312497114921,
+        0.0
+      ],
+      "target_offset": [
+        -7.44633679741315e-05,
+        -0.0009433846409329868
+      ]
+    },
+    {
+      "trial_id": "alignment_out_of_distribution_040",
+      "split": "alignment_out_of_distribution",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        0.01233821446590538,
+        -0.008012611033110493
+      ],
+      "rotation_offset": [
+        -0.2197525132969073,
+        0.06177397027058767,
+        0.0
+      ],
+      "target_offset": [
+        0.0009753128347024738,
+        0.00014829596454921524
+      ]
+    },
+    {
+      "trial_id": "alignment_out_of_distribution_041",
+      "split": "alignment_out_of_distribution",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        0.01149187917561728,
+        -0.0019338703219898134
+      ],
+      "rotation_offset": [
+        0.2208899724626937,
+        0.09641714648085588,
+        0.0
+      ],
+      "target_offset": [
+        0.0009076695960629574,
+        -7.297157135269406e-05
+      ]
+    },
+    {
+      "trial_id": "alignment_out_of_distribution_042",
+      "split": "alignment_out_of_distribution",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        0.0017014834835929183,
+        -0.010282498194756991
+      ],
+      "rotation_offset": [
+        -0.1802753127712568,
+        0.0751259218587067,
+        0.0
+      ],
+      "target_offset": [
+        -0.0002066080296592006,
+        -0.0006782386151388723
+      ]
+    },
+    {
+      "trial_id": "alignment_out_of_distribution_043",
+      "split": "alignment_out_of_distribution",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        0.013817666890458135,
+        0.012356427761025933
+      ],
+      "rotation_offset": [
+        0.18165402299988398,
+        -0.14473109827267489,
+        0.0
+      ],
+      "target_offset": [
+        0.0007896491813993446,
+        8.978249619980436e-05
+      ]
+    },
+    {
+      "trial_id": "alignment_out_of_distribution_044",
+      "split": "alignment_out_of_distribution",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        0.01921161199367935,
+        0.0011060191085033783
+      ],
+      "rotation_offset": [
+        0.1746905599021127,
+        0.14032708885570475,
+        0.0
+      ],
+      "target_offset": [
+        -0.0006643685814845908,
+        -0.00048071198997587383
+      ]
+    },
+    {
+      "trial_id": "alignment_out_of_distribution_045",
+      "split": "alignment_out_of_distribution",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        0.007828602950244448,
+        -0.01505693403984444
+      ],
+      "rotation_offset": [
+        -0.20152557516011113,
+        0.04781551395264775,
+        0.0
+      ],
+      "target_offset": [
+        -0.0005086756090503166,
+        -0.00043431524710029867
+      ]
+    },
+    {
+      "trial_id": "alignment_out_of_distribution_046",
+      "split": "alignment_out_of_distribution",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        0.016376380322168524,
+        -0.001673915407157949
+      ],
+      "rotation_offset": [
+        -0.15787214589381865,
+        -0.20513998421637183,
+        0.0
+      ],
+      "target_offset": [
+        -0.0008177826628167714,
+        -0.0002475672346357455
+      ]
+    },
+    {
+      "trial_id": "alignment_out_of_distribution_047",
+      "split": "alignment_out_of_distribution",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        -0.008474230619030113,
+        -0.007572901429803116
+      ],
+      "rotation_offset": [
+        -0.17237440231198584,
+        -0.10947936106327506,
+        0.0
+      ],
+      "target_offset": [
+        0.0003784796785994001,
+        -0.0008449576041463895
+      ]
+    },
+    {
+      "trial_id": "alignment_out_of_distribution_048",
+      "split": "alignment_out_of_distribution",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        0.012172440468101738,
+        -0.007279523608016192
+      ],
+      "rotation_offset": [
+        0.1566451153349789,
+        0.16517426096579757,
+        0.0
+      ],
+      "target_offset": [
+        -0.0006282187444230985,
+        -4.951686100360077e-05
+      ]
+    },
+    {
+      "trial_id": "alignment_out_of_distribution_049",
+      "split": "alignment_out_of_distribution",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        -0.002486279684721253,
+        -0.016180487694365663
+      ],
+      "rotation_offset": [
+        -0.15117226256026095,
+        0.19699021863603036,
+        0.0
+      ],
+      "target_offset": [
+        0.0003001039754964102,
+        -0.0007839323309137182
+      ]
+    }
+  ]
+}

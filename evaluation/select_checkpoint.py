@@ -97,6 +97,8 @@ def main():
     parser.add_argument("--action-horizon", type=int, default=None)
     parser.add_argument("--inference-steps", type=int, default=None)
     parser.add_argument("--temporal-ensemble", action="store_true")
+    parser.add_argument("--timeout", type=float, default=None,
+                        help="Diagnostic override of the episode time limit, s.")
     parser.add_argument("--ensemble-decay", type=float, default=0.01)
     parser.add_argument("--tag", default="",
                         help="Suffix for selection.json/.csv and policy_selected.pt, "
@@ -124,6 +126,17 @@ def main():
     rows, chunk_errors = [], {}
     print(f"Evaluating {len(candidates)} {task}-task checkpoints on {len(trials)} "
           "validation trials")
+    suffix = f"_{args.tag}" if args.tag else ""
+    csv_path = args.run_dir / f"selection{suffix}.csv"
+
+    def write_rows():
+        # Written after every candidate, so a crash keeps finished work. Columns
+        # not in FIELDS (e.g. from code edited mid-run) are dropped, not fatal.
+        with csv_path.open("w", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=FIELDS, extrasaction="ignore")
+            writer.writeheader()
+            writer.writerows(rows)
+
     for name, path in candidates.items():
         metrics = torch.load(path, map_location="cpu", weights_only=False)["metrics"]
         chunk_errors[name] = metrics.get("val_translation_error_mm", math.inf)
@@ -131,14 +144,10 @@ def main():
                      action_horizon=args.action_horizon,
                      inference_steps=args.inference_steps, device=args.device,
                      seed=args.seed, temporal_ensemble=args.temporal_ensemble,
-                     ensemble_decay=args.ensemble_decay)
+                     ensemble_decay=args.ensemble_decay, timeout=args.timeout)
         rows += list(run_all(setup, trials, args.workers))
+        write_rows()
 
-    suffix = f"_{args.tag}" if args.tag else ""
-    with (args.run_dir / f"selection{suffix}.csv").open("w", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=FIELDS)
-        writer.writeheader()
-        writer.writerows(rows)
     scores = summarize(rows)
     order = rank(scores, chunk_errors)
     best = order[0]
@@ -149,6 +158,7 @@ def main():
         "trials": [str(p) for p in args.trials], "num_trials": len(trials),
         "action_horizon": args.action_horizon, "temporal_ensemble": args.temporal_ensemble,
         "ensemble_decay": args.ensemble_decay, "inference_steps": args.inference_steps,
+        "timeout": args.timeout,
         "ranking": [{"name": n, "path": str(candidates[n]),
                      "val_chunk_error_mm": chunk_errors.get(n), **scores[n]}
                     for n in order],

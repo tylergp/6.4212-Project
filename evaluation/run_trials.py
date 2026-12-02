@@ -12,6 +12,14 @@ Force task (Cameron's ContactInsertionController vs BC, biased estimate,
         --policy dp=results/checkpoints/force_dp_v1/policy_selected.pt \
         --output results/eval/force_v1.csv
 
+Alignment task (Daniel's ClassicalAlignmentExpert vs BC, 200 Hz, settle
+over the biased estimate at the 10 mm hover height):
+    python evaluation/run_trials.py --task alignment --workers 4 \
+        --trials evaluation/configs/alignment_in_distribution.json \
+                 evaluation/configs/alignment_out_of_distribution.json \
+        --policy flow=results/checkpoints/align_flow_v1/policy_selected.pt \
+        --output results/eval/alignment_v1.csv
+
 Base task (centered descent):
     python evaluation/run_trials.py --task base \
         --trials evaluation/configs/base_in_distribution.json \
@@ -47,16 +55,27 @@ FIELDS = ["trial_id", "split", "method", "start_gap", "lateral_offset_x",
           "success", "reason", "completion_time", "end_time",
           "peak_force", "peak_insertion_force", "final_table_contact_force",
           "final_depth", "final_lateral_error", "recoveries", "steps",
-          "wall_seconds"]
+          "target_offset_x", "target_offset_y", "final_alignment_error_mm",
+          "final_rotation_error_deg", "wall_seconds"]
 
 
 def build_setup(task, policy_specs=(), classical=True, contact_method="anisotropic",
                 force_controller=False, force_target=3.0, action_horizon=None,
                 inference_steps=None, device=None, seed=0, temporal_ensemble=False,
-                ensemble_decay=0.01):
-    """Environment plus {name: controller} for one task."""
+                ensemble_decay=0.01, timeout=None):
+    """Environment plus {name: controller} for one task.
+
+    timeout overrides the episode time limit (s) for diagnostics only; the
+    comparison with the published controller results uses the task default
+    (30 s for the force task).
+    """
     controllers = {}
-    if task == "force":
+    if task == "alignment":
+        from controllers.alignment_task import AlignmentExpert, AlignmentTaskEnv
+        env = AlignmentTaskEnv(meshcat=None)
+        if classical:
+            controllers["classical"] = AlignmentExpert(env)
+    elif task == "force":
         from controllers.force_task import ContactInsertionExpert, ForceTaskEnv
         env = ForceTaskEnv(meshcat=None)
         if classical:
@@ -73,6 +92,8 @@ def build_setup(task, policy_specs=(), classical=True, contact_method="anisotrop
             controllers["classical"] = ClassicalInsertionExpert(env)
         if force_controller:
             controllers["force"] = ForceFeedbackInsertionExpert(env, force_target)
+    if timeout is not None:
+        env.timeout = float(timeout)
     if policy_specs:
         from learning.policy_runtime import ChunkedPolicyController
         for name, path in policy_specs:
@@ -90,6 +111,9 @@ def build_setup(task, policy_specs=(), classical=True, contact_method="anisotrop
 
 
 def run_trial(env, controller, trial, task):
+    if task == "alignment":
+        from controllers.alignment_task import run_alignment_task_episode
+        return run_alignment_task_episode(env, controller, trial)
     if task == "force":
         from controllers.force_task import run_force_episode
         return run_force_episode(env, controller, trial)
@@ -111,7 +135,10 @@ def result_row(trial, name, summary, controller, started):
         **{k: clean(summary.get(k)) for k in (
             "success", "reason", "completion_time", "end_time", "peak_force",
             "peak_insertion_force", "final_table_contact_force", "final_depth",
-            "final_lateral_error", "steps")},
+            "final_lateral_error", "steps", "final_alignment_error_mm",
+            "final_rotation_error_deg")},
+        "target_offset_x": trial.get("target_offset", (0.0, 0.0))[0],
+        "target_offset_y": trial.get("target_offset", (0.0, 0.0))[1],
         "recoveries": getattr(controller, "recoveries", None),
         "wall_seconds": round(time.time() - started, 2),
     }
@@ -183,7 +210,7 @@ def parse_policies(parser, specs):
 def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--task", choices=("base", "force"), default="base")
+    parser.add_argument("--task", choices=("base", "force", "alignment"), default="base")
     parser.add_argument("--trials", nargs="+", type=Path, required=True)
     parser.add_argument("--policy", action="append", default=[],
                         metavar="NAME=CHECKPOINT",
@@ -202,6 +229,9 @@ def main():
                         help="Replan every policy step and average overlapping predictions.")
     parser.add_argument("--ensemble-decay", type=float, default=0.01,
                         help="Temporal ensembling weight exp(-decay * i), i=0 oldest.")
+    parser.add_argument("--timeout", type=float, default=None,
+                        help="Diagnostic override of the episode time limit, s "
+                             "(default: task setting, 30 s for force).")
     parser.add_argument("--device", default=None)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--workers", type=int, default=1)
@@ -222,7 +252,8 @@ def main():
         contact_method=args.contact_method, force_controller=args.force_controller,
         force_target=args.force_target, action_horizon=args.action_horizon,
         inference_steps=args.inference_steps, device=args.device, seed=args.seed,
-        temporal_ensemble=args.temporal_ensemble, ensemble_decay=args.ensemble_decay)
+        temporal_ensemble=args.temporal_ensemble, ensemble_decay=args.ensemble_decay,
+        timeout=args.timeout)
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
     (args.output.with_suffix(".json")).write_text(json.dumps({
@@ -230,13 +261,13 @@ def main():
         "policies": args.policy, "contact_method": args.contact_method,
         "action_horizon": args.action_horizon,
         "inference_steps": args.inference_steps, "seed": args.seed,
-        "temporal_ensemble": args.temporal_ensemble,
+        "temporal_ensemble": args.temporal_ensemble, "timeout": args.timeout,
         "ensemble_decay": args.ensemble_decay,
         "workers": args.workers, "limit": args.limit,
     }, indent=2))
     started = time.time()
     with args.output.open("w", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=FIELDS)
+        writer = csv.DictWriter(stream, fieldnames=FIELDS, extrasaction="ignore")
         writer.writeheader()
         for row in run_all(setup_kwargs, trials, args.workers):
             writer.writerow(row)

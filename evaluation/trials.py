@@ -12,6 +12,12 @@ pin up to about 3.5 mm). force_reference reproduces the 20 published starts
 (seed 9100) for a paired check against results/controller_comparison/.
 Demonstrations must use other seeds (learning/collect_demos.py refuses these).
 
+Alignment sets use the alignment task's distribution
+(controllers/alignment_task_spec.py): 10 mm hover, 20-30 mm start offset,
+3-10 degree tilt, and an estimate biased 0.6-1.0 mm from the true entrance.
+The out-of-distribution set starts closer (10-20 mm) and more tilted
+(10-15 degrees).
+
 The base-case training distribution is the collector's default: start gap
 uniform in [5, 20] mm, centered (no lateral offset). Seeds here differ from
 the collection seed so test starts are not training starts.
@@ -30,6 +36,9 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
+from controllers.alignment_task_spec import (  # noqa: E402
+    ALIGNMENT_TASK, sample_alignment_task_reset,
+)
 from controllers.force_task_spec import FORCE_TASK, sample_force_reset  # noqa: E402
 CONFIG_DIR = HERE / "configs"
 
@@ -43,7 +52,8 @@ BASE_SETS = {
     # never use the two test sets above for that.
     "base_validation": (3000, [(0.005, 0.020)]),
 }
-NUM_TRIALS = {"base_validation": 20, "force_validation": 20, "force_reference": 20}
+NUM_TRIALS = {"base_validation": 20, "force_validation": 20, "force_reference": 20,
+              "alignment_validation": 20}
 
 FORCE_SETS = {
     # name: (seed, offset range (m), tilt range (deg))
@@ -55,6 +65,30 @@ FORCE_SETS = {
     "force_reference": (9100, FORCE_TASK.offset_range, FORCE_TASK.tilt_range_deg),
 }
 FORCE_SEEDS = {seed for seed, _, _ in FORCE_SETS.values()}
+
+ALIGNMENT_SETS = {
+    # name: (seed, start offset (m), tilt (deg))
+    "alignment_in_distribution": (5100, ALIGNMENT_TASK.offset_range,
+                                  ALIGNMENT_TASK.tilt_range_deg),
+    "alignment_out_of_distribution": (6100, (0.010, 0.020), (10.0, 15.0)),
+    # For choosing checkpoints and tuning only.
+    "alignment_validation": (7200, ALIGNMENT_TASK.offset_range,
+                             ALIGNMENT_TASK.tilt_range_deg),
+}
+ALIGNMENT_SEEDS = {seed for seed, _, _ in ALIGNMENT_SETS.values()}
+EVAL_SEEDS = FORCE_SEEDS | ALIGNMENT_SEEDS
+
+
+def make_alignment_trials(name, seed, offset_range, tilt_range_deg, num_trials=50):
+    rng = np.random.default_rng(seed)
+    trials = []
+    for k in range(num_trials):
+        reset = sample_alignment_task_reset(rng, offset_range=offset_range,
+                                            tilt_range_deg=tilt_range_deg)
+        trials.append({"trial_id": f"{name}_{k:03d}", "split": name, "task": "alignment",
+                       **{key: list(v) if isinstance(v, tuple) else v
+                          for key, v in reset.items()}})
+    return trials
 
 
 def make_force_trials(name, seed, offset_range, tilt_range_deg, num_trials=50):
@@ -94,6 +128,7 @@ def load_trials(paths):
         for trial in json.loads(Path(path).read_text())["trials"]:
             trial.setdefault("task", "base")
             trial.setdefault("rotation_offset", [0.0, 0.0, 0.0])
+            trial.setdefault("target_offset", [0.0, 0.0])
             trials.append(trial)
     return trials
 
@@ -123,6 +158,18 @@ def main():
             "name": name, "task": "force", "seed": seed,
             "offset_range_m": list(offset_range), "tilt_range_deg": list(tilt_range),
             "start_gap_m": FORCE_TASK.start_gap, "trials": trials,
+        }, indent=2))
+        print(f"wrote {path} ({len(trials)} trials)")
+
+    for name, (seed, offset_range, tilt_range) in ALIGNMENT_SETS.items():
+        trials = make_alignment_trials(name, seed, offset_range, tilt_range,
+                                       NUM_TRIALS.get(name, args.num_trials))
+        path = CONFIG_DIR / f"{name}.json"
+        path.write_text(json.dumps({
+            "name": name, "task": "alignment", "seed": seed,
+            "offset_range_m": list(offset_range), "tilt_range_deg": list(tilt_range),
+            "target_error_range_m": list(ALIGNMENT_TASK.target_error_range),
+            "height_m": ALIGNMENT_TASK.height, "trials": trials,
         }, indent=2))
         print(f"wrote {path} ({len(trials)} trials)")
 

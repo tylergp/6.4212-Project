@@ -1,0 +1,400 @@
+{
+  "name": "alignment_validation",
+  "task": "alignment",
+  "seed": 7200,
+  "offset_range_m": [
+    0.02,
+    0.03
+  ],
+  "tilt_range_deg": [
+    3.0,
+    10.0
+  ],
+  "target_error_range_m": [
+    0.0006,
+    0.001
+  ],
+  "height_m": 0.01,
+  "trials": [
+    {
+      "trial_id": "alignment_validation_000",
+      "split": "alignment_validation",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        0.016046391969053775,
+        -0.02280107543050953
+      ],
+      "rotation_offset": [
+        0.03254930290220663,
+        0.16598413255220792,
+        0.0
+      ],
+      "target_offset": [
+        -0.0009473436510280257,
+        -0.00023376692261480383
+      ]
+    },
+    {
+      "trial_id": "alignment_validation_001",
+      "split": "alignment_validation",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        0.025825578143304675,
+        -0.002976494263746124
+      ],
+      "rotation_offset": [
+        -0.04675440409449734,
+        -0.061518064505399435,
+        0.0
+      ],
+      "target_offset": [
+        -0.0004593804588442138,
+        -0.0004754219672094969
+      ]
+    },
+    {
+      "trial_id": "alignment_validation_002",
+      "split": "alignment_validation",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        -0.027674645120273365,
+        -0.0023187514128006925
+      ],
+      "rotation_offset": [
+        -0.004275021182978636,
+        -0.13517305328071072,
+        0.0
+      ],
+      "target_offset": [
+        0.00047886984223570624,
+        0.0008188721440343474
+      ]
+    },
+    {
+      "trial_id": "alignment_validation_003",
+      "split": "alignment_validation",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        0.009894537028418167,
+        -0.02072592055588743
+      ],
+      "rotation_offset": [
+        0.1277490525082634,
+        0.010433215515682593,
+        0.0
+      ],
+      "target_offset": [
+        -0.0006523575131911632,
+        -0.00020317384786691333
+      ]
+    },
+    {
+      "trial_id": "alignment_validation_004",
+      "split": "alignment_validation",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        -0.0012604413228515222,
+        0.024879294441121858
+      ],
+      "rotation_offset": [
+        0.0021055585159883822,
+        -0.08171280769972328,
+        0.0
+      ],
+      "target_offset": [
+        0.0005937427996338369,
+        -0.00019521282552649571
+      ]
+    },
+    {
+      "trial_id": "alignment_validation_005",
+      "split": "alignment_validation",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        -0.007717342076821523,
+        -0.020350565217777703
+      ],
+      "rotation_offset": [
+        0.08368799184571553,
+        -0.087790108502802,
+        0.0
+      ],
+      "target_offset": [
+        0.0005616190942662402,
+        -0.0004984531544413957
+      ]
+    },
+    {
+      "trial_id": "alignment_validation_006",
+      "split": "alignment_validation",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        0.008563178530369423,
+        0.028535171580537068
+      ],
+      "rotation_offset": [
+        -0.08713528095052331,
+        0.1383048087711272,
+        0.0
+      ],
+      "target_offset": [
+        -0.0009265569920961606,
+        0.0003200897027179285
+      ]
+    },
+    {
+      "trial_id": "alignment_validation_007",
+      "split": "alignment_validation",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        -0.02276460303198647,
+        -0.0033695184225662144
+      ],
+      "rotation_offset": [
+        -0.09302649280535415,
+        0.037674115009866824,
+        0.0
+      ],
+      "target_offset": [
+        0.0002053816844660936,
+        0.0008026928347339986
+      ]
+    },
+    {
+      "trial_id": "alignment_validation_008",
+      "split": "alignment_validation",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        0.003653111629699475,
+        0.022463231895811914
+      ],
+      "rotation_offset": [
+        -0.04099953573874038,
+        0.15349329671328724,
+        0.0
+      ],
+      "target_offset": [
+        -0.0006090090465153049,
+        -0.0005728965939878775
+      ]
+    },
+    {
+      "trial_id": "alignment_validation_009",
+      "split": "alignment_validation",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        0.013704236744857101,
+        0.025598400928233317
+      ],
+      "rotation_offset": [
+        0.03947554158345299,
+        0.0673560111015214,
+        0.0
+      ],
+      "target_offset": [
+        -0.000717289066197642,
+        -0.0003746838306260095
+      ]
+    },
+    {
+      "trial_id": "alignment_validation_010",
+      "split": "alignment_validation",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        -0.0020814197565130104,
+        0.023158423807301837
+      ],
+      "rotation_offset": [
+        0.0315915200187188,
+        0.08390138462222538,
+        0.0
+      ],
+      "target_offset": [
+        -0.0008869623610052467,
+        -0.0003108237976600506
+      ]
+    },
+    {
+      "trial_id": "alignment_validation_011",
+      "split": "alignment_validation",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        0.018270719092829613,
+        0.0199127363017464
+      ],
+      "rotation_offset": [
+        -0.004862456079375056,
+        -0.10706267680220423,
+        0.0
+      ],
+      "target_offset": [
+        3.9852256945189725e-05,
+        -0.0008759794753097005
+      ]
+    },
+    {
+      "trial_id": "alignment_validation_012",
+      "split": "alignment_validation",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        0.005869106208957191,
+        -0.020177341835473577
+      ],
+      "rotation_offset": [
+        -0.04137689369935127,
+        -0.10112523951797485,
+        0.0
+      ],
+      "target_offset": [
+        -0.0008211920510351489,
+        -1.3717891260881201e-05
+      ]
+    },
+    {
+      "trial_id": "alignment_validation_013",
+      "split": "alignment_validation",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        0.008364517413530028,
+        0.019284826591903694
+      ],
+      "rotation_offset": [
+        0.035586205955648084,
+        0.04040990495216081,
+        0.0
+      ],
+      "target_offset": [
+        0.0008422285512760715,
+        0.000378098868230818
+      ]
+    },
+    {
+      "trial_id": "alignment_validation_014",
+      "split": "alignment_validation",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        -0.019459174463669963,
+        -0.009021210737029111
+      ],
+      "rotation_offset": [
+        -0.0036803180867036886,
+        0.07700766239809455,
+        0.0
+      ],
+      "target_offset": [
+        -0.0009544620547368698,
+        -0.00014201549433890466
+      ]
+    },
+    {
+      "trial_id": "alignment_validation_015",
+      "split": "alignment_validation",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        -0.027587193839460174,
+        0.005149835119463005
+      ],
+      "rotation_offset": [
+        0.04533945915914608,
+        0.05891103801360475,
+        0.0
+      ],
+      "target_offset": [
+        0.000550302816644056,
+        0.0006368100250679112
+      ]
+    },
+    {
+      "trial_id": "alignment_validation_016",
+      "split": "alignment_validation",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        0.022754056813444817,
+        -0.00048762940678809453
+      ],
+      "rotation_offset": [
+        0.05738054276946375,
+        0.1405900020704556,
+        0.0
+      ],
+      "target_offset": [
+        -0.0004201152934330386,
+        -0.000565041564925432
+      ]
+    },
+    {
+      "trial_id": "alignment_validation_017",
+      "split": "alignment_validation",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        -0.02596031591646647,
+        -0.007012231541516916
+      ],
+      "rotation_offset": [
+        -0.11605666276108124,
+        -0.11260430513752963,
+        0.0
+      ],
+      "target_offset": [
+        0.0009754600344256422,
+        -3.580638212000009e-05
+      ]
+    },
+    {
+      "trial_id": "alignment_validation_018",
+      "split": "alignment_validation",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        -0.020286144661405346,
+        0.007328386556000292
+      ],
+      "rotation_offset": [
+        0.16203895596181908,
+        0.04666669167050936,
+        0.0
+      ],
+      "target_offset": [
+        0.0003314930171154351,
+        -0.0006816537125233936
+      ]
+    },
+    {
+      "trial_id": "alignment_validation_019",
+      "split": "alignment_validation",
+      "task": "alignment",
+      "start_gap": 0.01,
+      "lateral_offset": [
+        -0.0015109066257928932,
+        0.02512579336625729
+      ],
+      "rotation_offset": [
+        0.1421114931756205,
+        0.03036878671131298,
+        0.0
+      ],
+      "target_offset": [
+        -0.00044545884035113,
+        0.00048768401416419423
+      ]
+    }
+  ]
+}
